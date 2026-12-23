@@ -5,6 +5,8 @@ export interface BrandTokens {
   hover: string;
   fg: '#FFFFFF' | '#111827';
   soft: string;
+  accentText: string;
+  softDark: string;
 }
 
 export interface BrandConfig {
@@ -90,7 +92,43 @@ export function validateAccentHex(rawAccent: string | null | undefined): string 
 }
 
 /**
- * Compute hover shade (12% darker), WCAG foreground contrast color, and 12% alpha soft tint.
+ * Lighten a 6-digit hex color until it achieves >= 0.36 relative luminance
+ * (~6.8:1+ WCAG contrast against dark #161B22 / #0E1116 surfaces) while preserving hue.
+ */
+export function computeDarkReadableAccent(hex: string): string {
+  if (getRelativeLuminance(hex) >= 0.36) return hex;
+
+  const r0 = parseInt(hex.slice(1, 3), 16);
+  const g0 = parseInt(hex.slice(3, 5), 16);
+  const b0 = parseInt(hex.slice(5, 7), 16);
+
+  let lo = 0;
+  let hi = 1;
+  let best = hex;
+
+  for (let i = 0; i < 14; i++) {
+    const mid = (lo + hi) / 2;
+    const r = Math.round(r0 + (248 - r0) * mid);
+    const g = Math.round(g0 + (250 - g0) * mid);
+    const b = Math.round(b0 + (252 - b0) * mid);
+    const candidate = `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b
+      .toString(16)
+      .padStart(2, '0')}`.toUpperCase();
+
+    if (getRelativeLuminance(candidate) >= 0.36) {
+      best = candidate;
+      hi = mid;
+    } else {
+      lo = mid;
+    }
+  }
+
+  return best;
+}
+
+/**
+ * Compute hover shade (12% darker), WCAG foreground contrast color, 12% alpha soft tint,
+ * and dark-mode readable accent text + soft tint tokens.
  */
 export function computeBrandTokens(hex: string): BrandTokens {
   const r = parseInt(hex.slice(1, 3), 16);
@@ -113,11 +151,19 @@ export function computeBrandTokens(hex: string): BrandTokens {
 
   const soft = `rgba(${r}, ${g}, ${b}, 0.12)`;
 
+  const accentText = computeDarkReadableAccent(hex);
+  const rt = parseInt(accentText.slice(1, 3), 16);
+  const gt = parseInt(accentText.slice(3, 5), 16);
+  const bt = parseInt(accentText.slice(5, 7), 16);
+  const softDark = `rgba(${rt}, ${gt}, ${bt}, 0.16)`;
+
   return {
     primary: hex,
     hover,
     fg,
     soft,
+    accentText,
+    softDark,
   };
 }
 
@@ -185,6 +231,8 @@ export function BrandProvider({ children }: { children: React.ReactNode }) {
       root.style.setProperty('--brand-primary-hover', parsed.tokens.hover);
       root.style.setProperty('--brand-primary-fg', parsed.tokens.fg);
       root.style.setProperty('--brand-primary-soft', parsed.tokens.soft);
+      root.style.setProperty('--brand-accent-text', parsed.tokens.accentText);
+      root.style.setProperty('--brand-primary-soft-dark', parsed.tokens.softDark);
 
       if (parsed.isPreview) {
         root.setAttribute('data-preview', '1');

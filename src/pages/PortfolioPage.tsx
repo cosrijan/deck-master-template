@@ -26,16 +26,16 @@ export const PortfolioPage: React.FC = () => {
         <div className="max-w-2xl mb-7">
           <p
             className="text-xs font-bold uppercase tracking-wider mb-1.5"
-            style={{ color: 'var(--brand-primary)' }}
+            style={{ color: 'var(--brand-accent-ink)' }}
           >
             Completed Builds · {city}
           </p>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#1C1917] tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#1C1917] dark:text-[#F5F5F4] tracking-tight leading-[1.2]">
             Project Portfolio
           </h1>
-          <p className="mt-3 text-sm sm:text-base text-[#57534E] leading-relaxed">
+          <p className="mt-3 text-sm sm:text-base text-[#57534E] dark:text-[#B8BDC7] leading-relaxed">
             Explore recent composite decks, Western Red Cedar builds, heavy-timber pergolas, and
-            second-story staircases completed by {shortName}.
+            second-story staircases completed by {shortName}. Tap any card to flip for specs.
           </p>
         </div>
 
@@ -57,7 +57,7 @@ export const PortfolioPage: React.FC = () => {
                 className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition-colors ${
                   isSelected
                     ? 'border-transparent shadow-sm'
-                    : 'bg-white border-[#E5DFD5] text-[#44403C] hover:border-[#C9BFB1] hover:text-[#1C1917]'
+                    : 'bg-white border-[#E5DFD5] text-[#44403C] hover:border-[#C9BFB1] hover:text-[#1C1917] dark:bg-[#161B22] dark:border-[#262C36] dark:text-[#B8BDC7] dark:hover:border-[#3A4352] dark:hover:text-[#F5F5F4]'
                 }`}
                 style={
                   isSelected
@@ -74,20 +74,20 @@ export const PortfolioPage: React.FC = () => {
           })}
         </div>
 
-        {/* Responsive Portfolio Card Grid */}
+        {/* Responsive Portfolio FlipCard Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-12">
           {filteredProjects.map((project) => (
-            <PortfolioCard key={project.id} project={project} />
+            <PortfolioCard key={`${activeCategory}-${project.id}`} project={project} />
           ))}
         </div>
 
         {/* Bottom CTA */}
-        <div className="rounded-2xl border border-[#E5DFD5] bg-white p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+        <div className="rounded-2xl border border-[#E5DFD5] bg-white dark:border-[#262C36] dark:bg-[#161B22] p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
           <div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#1C1917]">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#1C1917] dark:text-[#F5F5F4] leading-[1.25]">
               Planning a similar build in {city}?
             </h2>
-            <p className="mt-1 text-sm text-[#57534E]">
+            <p className="mt-1 text-sm text-[#57534E] dark:text-[#B8BDC7]">
               Get an instant ballpark cost range or schedule a free on-site measurement.
             </p>
           </div>
@@ -101,7 +101,7 @@ export const PortfolioPage: React.FC = () => {
             </PreservedLink>
             <a
               href={telHref}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold border border-[#D4CBC0] bg-[#FAF8F5] text-[#1C1917] hover:bg-[#EFECE5] transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold border border-[#D4CBC0] bg-[#FAF8F5] text-[#1C1917] hover:bg-[#EFECE5] dark:border-[#2B323D] dark:bg-[#0E1116] dark:text-[#F5F5F4] dark:hover:bg-[#1F2630] transition-colors"
             >
               <PhoneIcon className="w-4 h-4" />
               Call {phone}

@@ -24,7 +24,7 @@ export const GlowCard: React.FC<GlowCardProps> = ({ children, className = '' }) 
     <div
       ref={cardRef}
       onMouseMove={handleMouseMove}
-      className={`glow-card bg-white border border-[#E5DFD5] rounded-2xl transition-colors duration-200 hover:border-[#D4CBC0] ${className}`}
+      className={`glow-card bg-white border border-[#E5DFD5] hover:border-[#D4CBC0] dark:bg-[#161B22] dark:border-[#262C36] dark:hover:border-[#3A4352] rounded-2xl transition-colors duration-200 ${className}`}
     >
       <div className="relative z-10 h-full">{children}</div>
     </div>

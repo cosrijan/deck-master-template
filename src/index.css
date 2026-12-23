@@ -7,6 +7,15 @@
   --brand-primary-hover: #75340F;
   --brand-primary-fg: #FFFFFF;
   --brand-primary-soft: rgba(138, 62, 18, 0.12);
+  --brand-accent-text: #DF8E5E;
+  --brand-primary-soft-dark: rgba(223, 142, 94, 0.16);
+  --brand-accent-ink: var(--brand-primary);
+  --brand-badge-bg: var(--brand-primary-soft);
+}
+
+html.dark {
+  --brand-accent-ink: var(--brand-accent-text);
+  --brand-badge-bg: var(--brand-primary-soft-dark);
 }
 
 html {
@@ -20,9 +29,14 @@ body {
   overflow-x: clip;
 }
 
+html.dark body {
+  background-color: #0E1116;
+  color: #F5F5F4;
+}
+
 /* Accessible focus outlines using brand accent */
 :focus-visible {
-  outline: 2px solid var(--brand-primary);
+  outline: 2px solid var(--brand-accent-ink);
   outline-offset: 2px;
 }
 
@@ -58,7 +72,7 @@ body {
   transition: opacity 220ms ease;
   background: radial-gradient(
     420px circle at var(--mouse-x) var(--mouse-y),
-    var(--brand-primary-soft),
+    var(--brand-badge-bg),
     transparent 68%
   );
 }
@@ -76,6 +90,10 @@ input[type='range'].brand-range {
   border-radius: 9999px;
   background: #E5DFD5;
   outline: none;
+}
+
+html.dark input[type='range'].brand-range {
+  background: #262C36;
 }
 
 input[type='range'].brand-range::-webkit-slider-thumb {

@@ -8,7 +8,7 @@ export const Footer: React.FC = () => {
   const year = 2026;
 
   return (
-    <footer className="bg-[#EFECE5] border-t border-[#DFD8CC] text-[#292524]">
+    <footer className="bg-[#EFECE5] border-t border-[#DFD8CC] text-[#292524] dark:bg-[#12161D] dark:border-[#262C36] dark:text-[#E5E7EB] transition-colors duration-200">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Brand Column */}
@@ -16,17 +16,17 @@ export const Footer: React.FC = () => {
             <div className="flex items-center gap-2.5 mb-3">
               <span
                 className="w-2 h-6 rounded-sm"
-                style={{ backgroundColor: 'var(--brand-primary)' }}
+                style={{ backgroundColor: 'var(--brand-accent-ink)' }}
                 aria-hidden="true"
               />
               <span
                 className="font-extrabold text-lg tracking-tight"
-                style={{ color: 'var(--brand-primary)' }}
+                style={{ color: 'var(--brand-accent-ink)' }}
               >
                 {shortName}
               </span>
             </div>
-            <p className="text-sm text-[#57534E] leading-relaxed max-w-xs">
+            <p className="text-sm text-[#57534E] dark:text-[#9CA3AF] leading-relaxed max-w-xs">
               Licensed custom deck, covered patio, and cedar pergola builders. Code-compliant
               footings, honest written quotes, and craftsmanship built to last.
             </p>
@@ -34,7 +34,7 @@ export const Footer: React.FC = () => {
 
           {/* Quick Links */}
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#57534E] mb-3">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#57534E] dark:text-[#9CA3AF] mb-3">
               Navigation
             </h2>
             <ul className="space-y-2 text-sm font-medium">
@@ -68,31 +68,31 @@ export const Footer: React.FC = () => {
 
           {/* Contact & Service Area */}
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#57534E] mb-3">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#57534E] dark:text-[#9CA3AF] mb-3">
               Service Area &amp; Direct Line
             </h2>
             <div className="space-y-2.5 text-sm">
-              <p className="flex items-start gap-2 text-[#44403C]">
+              <p className="flex items-start gap-2 text-[#44403C] dark:text-[#D1D5DB]">
                 <MapPinIcon className="w-4 h-4 mt-0.5 shrink-0" />
                 <span>Serving {city} &amp; surrounding communities within 25 miles</span>
               </p>
               <p>
                 <a
                   href={telHref}
-                  className="inline-flex items-center gap-2 font-bold text-[#1C1917] hover:underline"
+                  className="inline-flex items-center gap-2 font-bold text-[#1C1917] dark:text-[#F5F5F4] hover:underline"
                 >
                   <PhoneIcon className="w-4 h-4 shrink-0" />
                   {phone}
                 </a>
               </p>
-              <p className="text-xs text-[#57534E]">
+              <p className="text-xs text-[#57534E] dark:text-[#9CA3AF]">
                 Mon–Fri: 7:30 AM – 6:00 PM · Sat: 8:30 AM – 3:00 PM
               </p>
             </div>
           </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t border-[#DFD8CC] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#57534E]">
+        <div className="mt-10 pt-6 border-t border-[#DFD8CC] dark:border-[#262C36] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#57534E] dark:text-[#9CA3AF]">
           <p>
             &copy; {year} {company}. All rights reserved.
           </p>
