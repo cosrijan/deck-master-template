@@ -136,6 +136,8 @@ export default function RubberSegment({
   const slots = useRef<SlotRect[]>([]);
   const box = useRef<DOMRect | null>(null);
   const committed = useRef(index);
+  const visualSlot = useRef(index);
+  const hoveredSlot = useRef<number | null>(null);
   const handoff = useRef<number>(0);
   const drag = useRef<{
     id: number;
@@ -152,6 +154,9 @@ export default function RubberSegment({
   const edgeL = useMotionValue(0);
   const edgeR = useMotionValue(0);
   const innerW = useMotionValue(0);
+  const thumbScale = useMotionValue(1);
+  const thumbOrigin = useMotionValue('50%');
+  const thumbTransformOrigin = useTransform(thumbOrigin, (o) => `${o} 50%`);
   const thumbRadius = Math.max(0, radius - inset);
   const clipPath = useTransform(
     () =>
@@ -165,8 +170,21 @@ export default function RubberSegment({
     if (!s) return;
     if (typeof window !== 'undefined') window.clearTimeout(handoff.current);
     gen.current += 1;
+    visualSlot.current = i;
     edgeL.jump(s.l);
     edgeR.jump(s.r);
+  };
+
+  const pulseClick = (i: number) => {
+    if (reduce) return;
+    const s = slots.current[i];
+    if (s) thumbOrigin.set(`${(s.l + s.r) / 2}px`);
+    thumbScale.stop();
+    animate(thumbScale, [Math.min(thumbScale.get(), 0.95), 1.045, 1], {
+      duration: t(0.24),
+      times: [0, 0.42, 1],
+      ease: EASE_OUT,
+    });
   };
 
   const measure = () => {
@@ -203,6 +221,7 @@ export default function RubberSegment({
   useEffect(() => {
     if (!drag.current && committed.current !== index) {
       committed.current = index;
+      hoveredSlot.current = null;
       jumpTo(index);
     }
   });
@@ -212,8 +231,9 @@ export default function RubberSegment({
       if (typeof window !== 'undefined') window.clearTimeout(handoff.current);
       edgeL.stop();
       edgeR.stop();
+      thumbScale.stop();
     },
-    [edgeL, edgeR]
+    [edgeL, edgeR, thumbScale]
   );
 
   const commit = (i: number) => {
@@ -226,6 +246,7 @@ export default function RubberSegment({
   const land = (to: number, v: number | null, flick: boolean, withSquash: boolean) => {
     const b = slots.current[to];
     if (!b) return;
+    visualSlot.current = to;
     const g = ++gen.current;
     const dir = Math.sign((b.l + b.r) / 2 - (edgeL.get() + edgeR.get()) / 2) || 1;
     const [lead, leadTo, trail, trailTo]: [
@@ -265,6 +286,7 @@ export default function RubberSegment({
     if (!a || !b) return;
     if (typeof window !== 'undefined') window.clearTimeout(handoff.current);
     gen.current += 1;
+    visualSlot.current = to;
     if (reduce) {
       edgeL.jump(b.l);
       edgeR.jump(b.r);
@@ -303,13 +325,13 @@ export default function RubberSegment({
       w: 0,
       hist: [[e.timeStamp, x]],
     };
-    if (onThumb) {
-      window.clearTimeout(handoff.current);
-      gen.current += 1;
-      edgeL.stop();
-      edgeR.stop();
-    } else if (!reduce) {
+    if (!reduce) {
       e.currentTarget.dataset.pressed = '';
+      const s = slots.current[i];
+      if (s && (onThumb || visualSlot.current === i)) {
+        thumbOrigin.set(`${(s.l + s.r) / 2}px`);
+        animate(thumbScale, 0.94, { duration: t(0.08), ease: EASE_OUT });
+      }
     }
   };
 
@@ -322,6 +344,11 @@ export default function RubberSegment({
     if (!d.live) {
       if (Math.abs(x - d.x0) < DEADZONE) return;
       d.live = true;
+      window.clearTimeout(handoff.current);
+      gen.current += 1;
+      edgeL.stop();
+      edgeR.stop();
+      animate(thumbScale, 1, { duration: t(0.1), ease: EASE_OUT });
       d.offset = d.x0 - edgeL.get();
       d.w = edgeR.get() - edgeL.get();
       if (trackRef.current) trackRef.current.dataset.held = '';
@@ -362,13 +389,27 @@ export default function RubberSegment({
     release();
     const x = localX(e);
     if (!d.live) {
-      if (Math.abs(x - d.x0) <= SLOP && d.slot !== committed.current) {
-        const from = committed.current;
-        commit(d.slot);
-        travel(from, d.slot);
-      } else if (d.onThumb) {
-        if (reduce) jumpTo(committed.current);
-        else land(committed.current, null, false, false);
+      if (Math.abs(x - d.x0) <= SLOP) {
+        pulseClick(d.slot);
+        if (d.slot !== committed.current) {
+          const from = visualSlot.current;
+          commit(d.slot);
+          if (from === d.slot) {
+            if (reduce) jumpTo(d.slot);
+            else land(d.slot, null, false, true);
+          } else {
+            travel(from, d.slot);
+          }
+        } else if (visualSlot.current !== committed.current || d.onThumb) {
+          if (reduce) jumpTo(committed.current);
+          else land(committed.current, null, false, false);
+        }
+      } else {
+        animate(thumbScale, 1, { duration: t(0.14), ease: EASE_OUT });
+        if (d.onThumb) {
+          if (reduce) jumpTo(committed.current);
+          else land(committed.current, null, false, false);
+        }
       }
       return;
     }
@@ -390,9 +431,33 @@ export default function RubberSegment({
     const d = drag.current;
     if (!d || e.pointerId !== d.id) return;
     release();
+    if (!reduce) animate(thumbScale, 1, { duration: t(0.14), ease: EASE_OUT });
     if (!d.onThumb) return;
     if (reduce) jumpTo(committed.current);
     else land(committed.current, null, false, false);
+  };
+
+  const handleSlotPointerEnter = (e: React.PointerEvent<HTMLButtonElement>, i: number) => {
+    if (disabled || drag.current || !measured || e.pointerType !== 'mouse') return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ) {
+      return;
+    }
+    hoveredSlot.current = i;
+    if (visualSlot.current !== i) {
+      travel(visualSlot.current, i);
+    }
+  };
+
+  const handleTrackPointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (disabled || drag.current || !measured || e.pointerType !== 'mouse') return;
+    hoveredSlot.current = null;
+    if (visualSlot.current !== committed.current) {
+      travel(visualSlot.current, committed.current);
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
@@ -414,8 +479,10 @@ export default function RubberSegment({
     if (next === null) return;
     e.preventDefault();
     if (next === index) return;
+    const from = visualSlot.current;
     commit(next);
-    travel(index, next);
+    travel(from, next);
+    pulseClick(next);
     itemRefs.current[next]?.focus();
   };
 
@@ -449,6 +516,7 @@ export default function RubberSegment({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerCancel}
+      onPointerLeave={handleTrackPointerLeave}
       onLostPointerCapture={handlePointerCancel}
     >
       {list.map((item, i) => (
@@ -463,19 +531,27 @@ export default function RubberSegment({
           tabIndex={i === index ? 0 : -1}
           disabled={disabled}
           className="rubber-segment__item"
+          onPointerEnter={(e) => handleSlotPointerEnter(e, i)}
           onPointerDown={(e) => handlePointerDown(e, i)}
           onKeyDown={handleKeyDown}
           onClick={(e) => {
-            if (e.detail !== 0 || i === index) return;
+            if (e.detail !== 0) return;
+            pulseClick(i);
+            if (i === index) return;
+            const from = visualSlot.current;
             commit(i);
-            travel(index, i);
+            travel(from, i);
           }}
         >
           {item.icon}
           {item.label}
         </button>
       ))}
-      <motion.div className="rubber-segment__thumb" aria-hidden="true" style={{ clipPath }}>
+      <motion.div
+        className="rubber-segment__thumb"
+        aria-hidden="true"
+        style={{ clipPath, scale: thumbScale, transformOrigin: thumbTransformOrigin }}
+      >
         {list.map((item) => (
           <span key={item.value} className="rubber-segment__item rubber-segment__copy">
             {item.icon}

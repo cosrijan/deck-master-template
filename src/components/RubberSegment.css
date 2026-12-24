@@ -116,6 +116,7 @@
   background: var(--rs-thumb);
   color: var(--rs-ink-active);
   pointer-events: none;
+  will-change: clip-path, transform;
 }
 
 .rubber-segment[data-equal] .rubber-segment__thumb {

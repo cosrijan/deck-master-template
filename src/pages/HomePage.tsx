@@ -42,33 +42,39 @@ export const HomePage: React.FC = () => {
       >
         <img
           src="/images/hero-composite-deck.webp"
-          width={1040}
-          height={780}
+          srcSet="/images/hero-composite-deck-mobile.webp 800w, /images/hero-composite-deck.webp 1344w"
+          sizes="100vw"
+          width={1344}
+          height={756}
           alt={`Custom multi-tone composite backyard deck with black aluminum railings and cedar pergola built in ${city}`}
           loading="eager"
           decoding="sync"
           {...({ fetchpriority: 'high' } as Record<string, string>)}
-          className="absolute inset-0 w-full h-full object-cover object-[64%_58%]"
+          className="absolute inset-0 w-full h-full object-cover object-[64%_58%] brightness-[0.84]"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-[#0A0D0C]/92 via-[#0A0D0C]/72 to-[#0A0D0C]/40 lg:bg-gradient-to-r lg:from-[#0A0D0C]/92 lg:via-[#0A0D0C]/65 lg:to-transparent"
+          className="absolute inset-0 bg-gradient-to-r from-[#0B0E14]/92 via-[#0B0E14]/65 to-[#0B0E14]/20"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-[#0B0E14]/90 via-[#0B0E14]/35 to-[#0B0E14]/25"
         />
 
         <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-20 sm:pt-14 sm:pb-24 lg:pt-20 lg:pb-28">
           <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
             <div className="lg:col-span-6 space-y-4">
               {/* High-contrast Local City Badge */}
-              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/55 border border-white/20 backdrop-blur-sm text-xs font-bold text-white">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/60 border border-white/20 backdrop-blur-sm text-xs font-bold text-white">
                 <MapPinIcon className="w-3.5 h-3.5 shrink-0 text-emerald-400" />
                 <span>Serving {city} &amp; Surrounding Areas</span>
               </div>
 
-              <h1 className="text-[28px] sm:text-4xl lg:text-[44px] font-extrabold text-white tracking-tight leading-[1.2] sm:leading-[1.2]">
+              <h1 className="text-[28px] sm:text-4xl lg:text-[44px] font-extrabold text-white tracking-tight leading-[1.2] sm:leading-[1.2] drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
                 Custom Decks, Patios &amp; Pergolas Built for {city} Homes
               </h1>
 
-              <p className="text-sm sm:text-base text-white/90 leading-relaxed max-w-xl">
+              <p className="text-sm sm:text-base text-white/95 leading-relaxed max-w-xl drop-shadow-[0_1px_6px_rgba(0,0,0,0.4)]">
                 {shortName} builds code-compliant composite decks, Western Red Cedar decks, and
                 heavy-timber pergolas with deep poured footings and straightforward written pricing.
               </p>
@@ -138,19 +144,19 @@ export const HomePage: React.FC = () => {
               View full project portfolio &rarr;
             </PreservedLink>
           </div>
-        </div>
 
-        <FocusPullCarousel
-          slides={carouselSlides}
-          height="clamp(420px, 60svh, 580px)"
-          cardWidth="min(max(68vw, 270px), 680px)"
-          aspect="4 / 3"
-          blur={6}
-          autoplay={isPreview ? 0 : 5000}
-          background={theme === 'dark' ? '#0E1116' : '#F7F5F0'}
-          ink={theme === 'dark' ? '#F5F5F4' : '#161513'}
-          ariaLabel="Recent deck, patio, and pergola builds"
-        />
+          <FocusPullCarousel
+            slides={carouselSlides}
+            height="clamp(420px, 64svh, 600px)"
+            cardWidth="clamp(270px, 40vw, 480px)"
+            aspect="4 / 3"
+            blur={6}
+            autoplay={isPreview ? 0 : 5000}
+            background={theme === 'dark' ? '#0E1116' : '#F7F5F0'}
+            ink={theme === 'dark' ? '#F5F5F4' : '#161513'}
+            ariaLabel="Recent deck, patio, and pergola builds"
+          />
+        </div>
       </section>
 
       {/* 5) SERVICES OVERVIEW GRID (4 clickable GlowCards) */}

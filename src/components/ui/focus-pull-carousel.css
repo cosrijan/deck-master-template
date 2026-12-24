@@ -26,6 +26,20 @@
   scrollbar-width: none;
   cursor: grab;
   touch-action: pan-x pan-y;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 10%,
+    #000 90%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 10%,
+    #000 90%,
+    transparent 100%
+  );
 }
 
 .fp-track::-webkit-scrollbar {
@@ -40,7 +54,7 @@
 .fp-card {
   flex: 0 0 var(--fp-w);
   aspect-ratio: var(--fp-aspect);
-  max-height: calc(var(--fp-h) * 0.66);
+  max-height: calc(var(--fp-h) * 0.76);
   scroll-snap-align: center;
   position: relative;
   border: 0;
@@ -69,7 +83,7 @@
   grid-template-columns: 1fr auto 1fr;
   align-items: end;
   gap: 16px;
-  padding-inline: clamp(16px, 3vw, 40px);
+  padding-inline: 0;
 }
 
 .fp-cap {
@@ -146,7 +160,7 @@
 
 .fp-bar {
   height: 2px;
-  margin-inline: clamp(16px, 3vw, 40px);
+  margin-inline: 0;
   background: var(--fp-line);
   position: relative;
   border-radius: 999px;
@@ -183,6 +197,22 @@
 }
 
 @media (max-width: 640px) {
+  .fp-track {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 6%,
+      #000 94%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 6%,
+      #000 94%,
+      transparent 100%
+    );
+  }
   .fp-meta {
     grid-template-columns: 1fr auto;
   }

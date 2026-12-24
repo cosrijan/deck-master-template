@@ -27,7 +27,7 @@ export const PortfolioCard: React.FC<PortfolioCardProps> = ({ project }) => {
         decoding="async"
         className="w-full h-full object-cover"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent flex flex-col justify-end p-4 sm:p-5">
+      <div className="absolute inset-x-0 bottom-0 pt-10 px-4 pb-4 sm:px-5 sm:pb-5 bg-gradient-to-t from-black/90 via-black/60 to-transparent flex flex-col justify-end">
         <div className="mb-1.5">
           <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-black/65 text-stone-100 border border-white/15">
             {project.category}

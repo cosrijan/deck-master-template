@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useBrand, usePageTitle } from '../lib/brandConfig';
 import {
   PORTFOLIO_CATEGORIES,
@@ -9,11 +10,44 @@ import { PortfolioCard } from '../components/PortfolioCard';
 import { PreservedLink } from '../components/PreservedLink';
 import { CalculatorIcon, PhoneIcon } from '../components/Icons';
 
+const SLIDE_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+const filterGridVariants = {
+  enter: (d: number) => ({
+    x: d * 36,
+    opacity: 0,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+    transition: { duration: 0.22, ease: SLIDE_EASE },
+  },
+  exit: (d: number) => ({
+    x: d * -28,
+    opacity: 0,
+    transition: { duration: 0.16, ease: SLIDE_EASE },
+  }),
+};
+
 export const PortfolioPage: React.FC = () => {
-  const { shortName, city, phone, telHref } = useBrand();
+  const { shortName, city, phone, telHref, isPreview } = useBrand();
   usePageTitle('Portfolio');
 
+  const prefersReduced = useReducedMotion();
+  const disableMotion = isPreview || Boolean(prefersReduced);
+
   const [activeCategory, setActiveCategory] = useState<PortfolioCategory>('All');
+  const [dir, setDir] = useState<number>(1);
+  const prevIdxRef = useRef<number>(0);
+
+  const handleSelectCategory = (category: PortfolioCategory) => {
+    if (category === activeCategory) return;
+    const nextIdx = PORTFOLIO_CATEGORIES.indexOf(category);
+    const nextDir = nextIdx >= prevIdxRef.current ? 1 : -1;
+    prevIdxRef.current = nextIdx;
+    setDir(nextDir);
+    setActiveCategory(category);
+  };
 
   const filteredProjects =
     activeCategory === 'All'
@@ -53,7 +87,7 @@ export const PortfolioPage: React.FC = () => {
                 role="tab"
                 type="button"
                 aria-selected={isSelected}
-                onClick={() => setActiveCategory(category)}
+                onClick={() => handleSelectCategory(category)}
                 className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition-colors ${
                   isSelected
                     ? 'border-transparent shadow-sm'
@@ -74,11 +108,31 @@ export const PortfolioPage: React.FC = () => {
           })}
         </div>
 
-        {/* Responsive Portfolio FlipCard Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-12">
-          {filteredProjects.map((project) => (
-            <PortfolioCard key={`${activeCategory}-${project.id}`} project={project} />
-          ))}
+        {/* Responsive 2-Column Portfolio FlipCard Grid with Direction-Aware Filter Slides */}
+        <div className="overflow-x-clip mb-12">
+          {disableMotion ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+              {filteredProjects.map((project) => (
+                <PortfolioCard key={`${activeCategory}-${project.id}`} project={project} />
+              ))}
+            </div>
+          ) : (
+            <AnimatePresence mode="wait" custom={dir} initial={false}>
+              <motion.div
+                key={activeCategory}
+                custom={dir}
+                variants={filterGridVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8"
+              >
+                {filteredProjects.map((project) => (
+                  <PortfolioCard key={`${activeCategory}-${project.id}`} project={project} />
+                ))}
+              </motion.div>
+            </AnimatePresence>
+          )}
         </div>
 
         {/* Bottom CTA */}
