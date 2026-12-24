@@ -90,8 +90,7 @@ export const PortfolioCard: React.FC<PortfolioCardProps> = ({ project }) => {
       draggable
       tilt
       tiltMax={9}
-      glare
-      glareOpacity={0.18}
+      glare={false}
       hoverScale={1.02}
       width="100%"
       height="auto"

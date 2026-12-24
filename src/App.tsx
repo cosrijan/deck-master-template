@@ -9,6 +9,9 @@ import { ServicesPage } from './pages/ServicesPage';
 import { PortfolioPage } from './pages/PortfolioPage';
 import { EstimatorPage } from './pages/EstimatorPage';
 import { ContactPage } from './pages/ContactPage';
+import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
+import { TermsPage } from './pages/TermsPage';
+import { SmsDisclosurePage } from './pages/SmsDisclosurePage';
 
 const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
@@ -38,6 +41,9 @@ export const App: React.FC = () => {
               <Route path="/portfolio" element={<PortfolioPage />} />
               <Route path="/estimator" element={<EstimatorPage />} />
               <Route path="/contact" element={<ContactPage />} />
+              <Route path="/privacy" element={<PrivacyPolicyPage />} />
+              <Route path="/terms" element={<TermsPage />} />
+              <Route path="/sms-disclosure" element={<SmsDisclosurePage />} />
               <Route path="*" element={<HomePage />} />
             </Routes>
           </main>

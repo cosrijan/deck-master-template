@@ -1,148 +1,121 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useMemo } from 'react';
 import { useBrand, usePageTitle } from '../lib/brandConfig';
 import { useTheme } from '../lib/themeContext';
-import {
-  TRUST_ITEMS,
-  SERVICES,
-  PROCESS_STEPS,
-  REVIEWS,
-  PORTFOLIO_PROJECTS,
-} from '../data/siteData';
+import { SERVICES, PROCESS_STEPS, REVIEWS, PORTFOLIO_PROJECTS } from '../data/siteData';
 import { PreservedLink } from '../components/PreservedLink';
-import CircularCarousel, { type CircularCarouselHandle } from '../components/CircularCarousel';
+import { QuickQuoteBar } from '../components/QuickQuoteBar';
 import { CostEstimator } from '../components/CostEstimator';
+import FocusPullCarousel from '../components/ui/focus-pull-carousel';
 import { GlowCard } from '../components/GlowCard';
 import {
   MapPinIcon,
   PhoneIcon,
   CalculatorIcon,
-  ShieldCheckIcon,
   ArrowRightIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
   StarIcon,
 } from '../components/Icons';
 
 export const HomePage: React.FC = () => {
   const { shortName, city, phone, telHref, isPreview } = useBrand();
   const { theme } = useTheme();
-  const carouselRef = useRef<CircularCarouselHandle>(null);
   usePageTitle();
 
-  const carouselItems = useMemo(
+  const carouselSlides = useMemo(
     () =>
       PORTFOLIO_PROJECTS.map((project) => ({
-        src: project.image,
-        alt: project.alt,
+        image: project.image,
         title: project.title,
-        subtitle: `${project.category} · ${project.sqft}`,
+        caption: `${project.category} · ${project.sqft} — ${project.highlight}`,
+        alt: project.alt,
+        width: project.width,
+        height: project.height,
       })),
     []
   );
 
   return (
     <div>
-      {/* Above-the-Fold Hero (390x844 mobile-first priority, zero horizontal overflow) */}
-      <section className="pt-6 pb-10 sm:pt-12 sm:pb-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
-            <div className="lg:col-span-6">
-              {/* Local City Badge */}
-              <div
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold mb-4"
-                style={{
-                  backgroundColor: 'var(--brand-badge-bg)',
-                  color: 'var(--brand-accent-ink)',
-                }}
-              >
-                <MapPinIcon className="w-3.5 h-3.5 shrink-0" />
+      {/* 1) FULL-BLEED BACKGROUND HERO (LCP-optimized <img>, unobstructed sunlit deck & pergola) */}
+      <section
+        aria-label="Hero introduction"
+        className="relative overflow-hidden bg-[#0E1116] text-white"
+      >
+        <img
+          src="/images/hero-composite-deck.webp"
+          width={1040}
+          height={780}
+          alt={`Custom multi-tone composite backyard deck with black aluminum railings and cedar pergola built in ${city}`}
+          loading="eager"
+          decoding="sync"
+          {...({ fetchpriority: 'high' } as Record<string, string>)}
+          className="absolute inset-0 w-full h-full object-cover object-[64%_58%]"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-[#0A0D0C]/92 via-[#0A0D0C]/72 to-[#0A0D0C]/40 lg:bg-gradient-to-r lg:from-[#0A0D0C]/92 lg:via-[#0A0D0C]/65 lg:to-transparent"
+        />
+
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-20 sm:pt-14 sm:pb-24 lg:pt-20 lg:pb-28">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-6 space-y-4">
+              {/* High-contrast Local City Badge */}
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/55 border border-white/20 backdrop-blur-sm text-xs font-bold text-white">
+                <MapPinIcon className="w-3.5 h-3.5 shrink-0 text-emerald-400" />
                 <span>Serving {city} &amp; Surrounding Areas</span>
               </div>
 
-              <h1 className="text-[28px] sm:text-4xl lg:text-[44px] font-extrabold text-[#1C1917] dark:text-[#F5F5F4] tracking-tight leading-[1.22] sm:leading-[1.2]">
+              <h1 className="text-[28px] sm:text-4xl lg:text-[44px] font-extrabold text-white tracking-tight leading-[1.2] sm:leading-[1.2]">
                 Custom Decks, Patios &amp; Pergolas Built for {city} Homes
               </h1>
 
-              <p className="mt-3.5 text-sm sm:text-base text-[#57534E] dark:text-[#B8BDC7] leading-relaxed max-w-xl">
+              <p className="text-sm sm:text-base text-white/90 leading-relaxed max-w-xl">
                 {shortName} builds code-compliant composite decks, Western Red Cedar decks, and
-                heavy-timber pergolas with deep poured footings, clean framing, and straightforward
-                written pricing.
+                heavy-timber pergolas with deep poured footings and straightforward written pricing.
               </p>
 
               {/* Primary + Secondary CTAs */}
-              <div className="mt-5 flex flex-col sm:flex-row gap-3">
+              <div className="pt-1 flex flex-col sm:flex-row gap-3">
                 <a
                   href="#instant-estimator"
-                  className="btn-brand inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-bold text-sm sm:text-base shadow-sm"
+                  className="btn-brand inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-bold text-sm sm:text-base shadow-lg"
                 >
                   <CalculatorIcon className="w-4 h-4 shrink-0" />
                   Calculate Instant Estimate
                 </a>
                 <a
                   href={telHref}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-bold text-sm sm:text-base border border-[#D4CBC0] bg-white text-[#1C1917] hover:bg-[#EFECE5] dark:border-[#2B323D] dark:bg-[#161B22] dark:text-[#F5F5F4] dark:hover:bg-[#1F2630] transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-bold text-sm sm:text-base border border-white/25 bg-black/45 hover:bg-black/60 backdrop-blur-sm text-white transition-colors tabular-nums"
                 >
-                  <PhoneIcon className="w-4 h-4 shrink-0" />
+                  <PhoneIcon className="w-4 h-4 shrink-0 text-emerald-400" />
                   Call {phone}
                 </a>
-              </div>
-            </div>
-
-            {/* Hero Deck Photo */}
-            <div className="lg:col-span-6">
-              <div className="rounded-2xl overflow-hidden border border-[#E5DFD5] dark:border-[#262C36] bg-[#E7E2D8] dark:bg-[#161B22] shadow-sm">
-                <img
-                  src="/images/hero-composite-deck.webp"
-                  width={1040}
-                  height={780}
-                  alt={`Custom multi-tone composite backyard deck with black aluminum railings and cedar pergola built in ${city}`}
-                  loading="eager"
-                  {...({ fetchpriority: 'high' } as Record<string, string>)}
-                  className="w-full h-auto block object-cover aspect-[4/3]"
-                />
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Trust Strip */}
-      <section
-        aria-label="Builder credentials"
-        className="border-y border-[#E5DFD5] bg-white dark:border-[#262C36] dark:bg-[#12161D]"
-      >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4">
-          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm font-semibold text-[#292524] dark:text-[#E5E7EB]">
-            {TRUST_ITEMS.map((item) => (
-              <li key={item} className="flex items-center gap-2">
-                <span style={{ color: 'var(--brand-accent-ink)' }} className="shrink-0">
-                  <ShieldCheckIcon className="w-4 h-4" />
-                </span>
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      {/* 2) GET A QUOTE BAR + 4-BADGE TRUST STRIP */}
+      <QuickQuoteBar />
 
-      {/* Embedded 4-Step Instant Cost Estimator */}
+      {/* 3) EMBEDDED 4-STEP COST ESTIMATOR */}
       <section
         id="instant-estimator"
         aria-label="Instant ballpark deck cost estimator"
-        className="py-12 sm:py-16 bg-[#EFECE5]/65 border-b border-[#E5DFD5] dark:bg-[#12161D]/75 dark:border-[#262C36]"
+        className="scroll-mt-24 py-12 sm:py-16 bg-[#EFECE5]/65 border-y border-[#E5DFD5] dark:bg-[#12161D]/75 dark:border-[#262C36]"
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <CostEstimator />
         </div>
       </section>
 
-      {/* Circular 3D Project Showcase (directly below Cost Estimator) */}
+      {/* 4) 21st.dev FOCUS PULL CAROUSEL (Directly below Cost Estimator) */}
       <section
         aria-labelledby="featured-builds-heading"
         className="py-12 sm:py-16 bg-[#F7F5F0] dark:bg-[#0E1116]"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
             <div>
               <p
                 className="text-xs font-bold uppercase tracking-wider mb-1.5"
@@ -165,48 +138,22 @@ export const HomePage: React.FC = () => {
               View full project portfolio &rarr;
             </PreservedLink>
           </div>
-
-          <div className="relative flex items-center">
-            <button
-              type="button"
-              onClick={() => carouselRef.current?.stepBy(-1)}
-              aria-label="Previous project"
-              className="z-10 shrink-0 w-11 h-11 min-w-[44px] min-h-[44px] inline-flex items-center justify-center bg-transparent border-0 text-[#57534E] hover:text-[#1C1917] dark:text-[#9CA3AF] dark:hover:text-[#F5F5F4] active:scale-90 transition-all"
-            >
-              <ChevronLeftIcon className="w-7 h-7" />
-            </button>
-
-            <div className="flex-1 min-w-0 h-[360px] sm:h-[460px]">
-              <CircularCarousel
-                ref={carouselRef}
-                items={carouselItems}
-                preset="cylinder"
-                intro={isPreview ? 'none' : 'rise'}
-                autoplay={isPreview ? 'off' : 'drift'}
-                speed={12}
-                cardWidth={240}
-                aspectRatio={4 / 3}
-                gap={24}
-                depthFade={0.55}
-                fadeColor={theme === 'dark' ? '#0E1116' : '#F7F5F0'}
-                cornerRadius={14}
-                captions
-              />
-            </div>
-
-            <button
-              type="button"
-              onClick={() => carouselRef.current?.stepBy(1)}
-              aria-label="Next project"
-              className="z-10 shrink-0 w-11 h-11 min-w-[44px] min-h-[44px] inline-flex items-center justify-center bg-transparent border-0 text-[#57534E] hover:text-[#1C1917] dark:text-[#9CA3AF] dark:hover:text-[#F5F5F4] active:scale-90 transition-all"
-            >
-              <ChevronRightIcon className="w-7 h-7" />
-            </button>
-          </div>
         </div>
+
+        <FocusPullCarousel
+          slides={carouselSlides}
+          height="clamp(420px, 60svh, 580px)"
+          cardWidth="min(max(68vw, 270px), 680px)"
+          aspect="4 / 3"
+          blur={6}
+          autoplay={isPreview ? 0 : 5000}
+          background={theme === 'dark' ? '#0E1116' : '#F7F5F0'}
+          ink={theme === 'dark' ? '#F5F5F4' : '#161513'}
+          ariaLabel="Recent deck, patio, and pergola builds"
+        />
       </section>
 
-      {/* Services Overview Grid (4 clickable GlowCards) */}
+      {/* 5) SERVICES OVERVIEW GRID (4 clickable GlowCards) */}
       <section aria-labelledby="services-overview-heading" className="py-12 sm:py-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="max-w-2xl mb-8">
@@ -257,7 +204,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 3-Step Build Process */}
+      {/* 6) 3-STEP BUILD PROCESS */}
       <section
         aria-labelledby="process-heading"
         className="py-12 sm:py-16 bg-white border-y border-[#E5DFD5] dark:bg-[#12161D] dark:border-[#262C36]"
@@ -302,7 +249,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Homeowner Reviews */}
+      {/* 7) HOMEOWNER REVIEWS */}
       <section aria-labelledby="reviews-heading" className="py-12 sm:py-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="max-w-2xl mb-8">

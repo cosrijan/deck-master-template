@@ -55,12 +55,19 @@ html.dark body {
   transform: translateY(1px);
 }
 
-/* Light-mode cursor-tracking hover glow on service & feature cards */
+/* Cursor-tracking spotlight fill + crisp border glow for Light & Dark Modes */
 .glow-card {
   position: relative;
   overflow: hidden;
   --mouse-x: 50%;
   --mouse-y: 50%;
+  --glow-fill: color-mix(in srgb, var(--brand-primary) 16%, transparent);
+  --glow-edge: color-mix(in srgb, var(--brand-primary) 55%, transparent);
+}
+
+html.dark .glow-card {
+  --glow-fill: color-mix(in srgb, var(--brand-accent-ink) 16%, transparent);
+  --glow-edge: color-mix(in srgb, var(--brand-accent-ink) 48%, transparent);
 }
 
 .glow-card::before {
@@ -69,15 +76,39 @@ html.dark body {
   inset: 0;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 220ms ease;
+  transition: opacity 200ms ease;
   background: radial-gradient(
-    420px circle at var(--mouse-x) var(--mouse-y),
-    var(--brand-badge-bg),
+    340px circle at var(--mouse-x) var(--mouse-y),
+    var(--glow-fill),
     transparent 68%
   );
 }
 
-.glow-card:hover::before {
+.glow-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.25px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  background: radial-gradient(
+    240px circle at var(--mouse-x) var(--mouse-y),
+    var(--glow-edge),
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+.glow-card:hover::before,
+.glow-card:hover::after {
   opacity: 1;
 }
 

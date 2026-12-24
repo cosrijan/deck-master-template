@@ -92,11 +92,22 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t border-[#DFD8CC] dark:border-[#262C36] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#57534E] dark:text-[#9CA3AF]">
+        <div className="mt-10 pt-6 border-t border-[#DFD8CC] dark:border-[#262C36] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#57534E] dark:text-[#9CA3AF]">
           <p>
             &copy; {year} {company}. All rights reserved.
           </p>
-          <p>Licensed &amp; Insured Outdoor Living Contractors · {city}</p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <PreservedLink to="/privacy" className="hover:underline font-medium">
+              Privacy Policy
+            </PreservedLink>
+            <PreservedLink to="/terms" className="hover:underline font-medium">
+              Terms of Service
+            </PreservedLink>
+            <PreservedLink to="/sms-disclosure" className="hover:underline font-medium">
+              SMS &amp; Accessibility
+            </PreservedLink>
+            <span>Licensed &amp; Insured Contractors · {city}</span>
+          </div>
         </div>
       </div>
     </footer>

@@ -39,6 +39,24 @@ const ROUTES = [
     description:
       'Call (512) 555-0194 or request a free on-site deck, patio, or pergola measurement in Austin, TX and surrounding areas.',
   },
+  {
+    path: '/privacy',
+    title: 'Privacy Policy | Timberline Deck & Patio — Austin, TX',
+    description:
+      'How Timberline Deck & Patio handles quote request details, phone numbers, SMS consent, and local preferences.',
+  },
+  {
+    path: '/terms',
+    title: 'Terms of Service | Timberline Deck & Patio — Austin, TX',
+    description:
+      'Website terms, non-binding ballpark deck and patio estimate disclaimer, and contract terms for Timberline Deck & Patio.',
+  },
+  {
+    path: '/sms-disclosure',
+    title: 'SMS & Accessibility Disclosure | Timberline Deck & Patio — Austin, TX',
+    description:
+      'SMS estimate communication consent, STOP opt-out instructions, and web accessibility commitment.',
+  },
 ];
 
 async function prerender() {
