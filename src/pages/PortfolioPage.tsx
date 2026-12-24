@@ -109,7 +109,7 @@ export const PortfolioPage: React.FC = () => {
         </div>
 
         {/* Responsive 2-Column Portfolio FlipCard Grid with Direction-Aware Filter Slides */}
-        <div className="overflow-x-clip mb-12">
+        <div className="overflow-x-clip py-4 px-3 -mx-3 mb-8">
           {disableMotion ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
               {filteredProjects.map((project) => (

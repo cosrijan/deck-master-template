@@ -7,6 +7,8 @@ export interface BrandTokens {
   soft: string;
   accentText: string;
   softDark: string;
+  primaryRgb: string;
+  accentTextRgb: string;
 }
 
 export interface BrandConfig {
@@ -164,6 +166,8 @@ export function computeBrandTokens(hex: string): BrandTokens {
     soft,
     accentText,
     softDark,
+    primaryRgb: `${r}, ${g}, ${b}`,
+    accentTextRgb: `${rt}, ${gt}, ${bt}`,
   };
 }
 
@@ -233,6 +237,8 @@ export function BrandProvider({ children }: { children: React.ReactNode }) {
       root.style.setProperty('--brand-primary-soft', parsed.tokens.soft);
       root.style.setProperty('--brand-accent-text', parsed.tokens.accentText);
       root.style.setProperty('--brand-primary-soft-dark', parsed.tokens.softDark);
+      root.style.setProperty('--brand-primary-rgb', parsed.tokens.primaryRgb);
+      root.style.setProperty('--brand-accent-text-rgb', parsed.tokens.accentTextRgb);
 
       if (parsed.isPreview) {
         root.setAttribute('data-preview', '1');

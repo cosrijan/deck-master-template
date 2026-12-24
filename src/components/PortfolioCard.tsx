@@ -89,9 +89,10 @@ export const PortfolioCard: React.FC<PortfolioCardProps> = ({ project }) => {
       flipOnClick
       draggable
       tilt
-      tiltMax={9}
+      tiltMax={6}
       glare={false}
-      hoverScale={1.02}
+      hoverScale={1}
+      perspective={1300}
       width="100%"
       height="auto"
       aspectRatio="4 / 3"

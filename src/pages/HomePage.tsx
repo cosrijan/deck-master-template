@@ -6,12 +6,13 @@ import { PreservedLink } from '../components/PreservedLink';
 import { QuickQuoteBar } from '../components/QuickQuoteBar';
 import { CostEstimator } from '../components/CostEstimator';
 import FocusPullCarousel from '../components/ui/focus-pull-carousel';
-import { GlowCard } from '../components/GlowCard';
+import { SpotlightCard } from '../components/SpotlightCard';
 import {
   MapPinIcon,
   PhoneIcon,
   CalculatorIcon,
   ArrowRightIcon,
+  CheckIcon,
   StarIcon,
 } from '../components/Icons';
 
@@ -62,8 +63,8 @@ export const HomePage: React.FC = () => {
         />
 
         <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-20 sm:pt-14 sm:pb-24 lg:pt-20 lg:pb-28">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
-            <div className="lg:col-span-6 space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div className="lg:col-span-7 space-y-4 min-w-0">
               {/* High-contrast Local City Badge */}
               <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/60 border border-white/20 backdrop-blur-sm text-xs font-bold text-white">
                 <MapPinIcon className="w-3.5 h-3.5 shrink-0 text-emerald-400" />
@@ -95,6 +96,57 @@ export const HomePage: React.FC = () => {
                   <PhoneIcon className="w-4 h-4 shrink-0 text-emerald-400" />
                   Call {phone}
                 </a>
+              </div>
+            </div>
+
+            {/* Right Column (Desktop lg+): Frosted-Glass Owner Trust Card */}
+            <div className="hidden lg:block lg:col-span-5 lg:mt-8">
+              <div className="rounded-2xl bg-[#0A0D0C]/80 border border-white/15 backdrop-blur-md p-6 space-y-4 shadow-2xl">
+                <div className="flex items-center gap-4">
+                  <img
+                    src="/images/owner-portrait.webp"
+                    alt={`David Mercer, Owner and Lead Builder serving ${city}`}
+                    width={160}
+                    height={160}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-16 h-16 rounded-full object-cover border-2 border-white/25 shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-base font-bold text-white">David Mercer</p>
+                    <p
+                      className="text-xs font-semibold mt-0.5"
+                      style={{ color: 'var(--brand-accent-text)' }}
+                    >
+                      Owner &amp; Lead Builder · 20+ Years in {city}
+                    </p>
+                  </div>
+                </div>
+                <blockquote className="text-sm text-white/90 leading-relaxed">
+                  &ldquo;Every footing we pour goes below frost line with flashed ledger boards and
+                  structural hardware—never cut corners—so your deck stays rock-solid for
+                  decades.&rdquo;
+                </blockquote>
+                <div className="pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs font-semibold text-white/90">
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                    <span style={{ color: 'var(--brand-accent-text)' }} className="shrink-0">
+                      <CheckIcon className="w-3.5 h-3.5" />
+                    </span>
+                    Deep Poured Footings
+                  </span>
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                    <span style={{ color: 'var(--brand-accent-text)' }} className="shrink-0">
+                      <CheckIcon className="w-3.5 h-3.5" />
+                    </span>
+                    Code-Compliant Framing
+                  </span>
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                    <span style={{ color: 'var(--brand-accent-text)' }} className="shrink-0">
+                      <CheckIcon className="w-3.5 h-3.5" />
+                    </span>
+                    5-Yr Workmanship
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -148,7 +200,7 @@ export const HomePage: React.FC = () => {
           <FocusPullCarousel
             slides={carouselSlides}
             height="clamp(420px, 64svh, 600px)"
-            cardWidth="clamp(270px, 40vw, 480px)"
+            cardWidth="clamp(270px, 34vw, 440px)"
             aspect="4 / 3"
             blur={6}
             autoplay={isPreview ? 0 : 5000}
@@ -159,7 +211,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 5) SERVICES OVERVIEW GRID (4 clickable GlowCards) */}
+      {/* 5) SERVICES OVERVIEW GRID (4 clickable SpotlightCards) */}
       <section aria-labelledby="services-overview-heading" className="py-12 sm:py-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="max-w-2xl mb-8">
@@ -184,7 +236,7 @@ export const HomePage: React.FC = () => {
                 to="/services"
                 className="block group focus:outline-none rounded-2xl"
               >
-                <GlowCard className="h-full p-5 sm:p-6">
+                <SpotlightCard className="h-full p-5 sm:p-6">
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <span
                       className="inline-block px-2.5 py-1 rounded-md text-xs font-bold"
@@ -203,7 +255,7 @@ export const HomePage: React.FC = () => {
                   <p className="text-sm text-[#57534E] dark:text-[#B8BDC7] leading-relaxed">
                     {service.shortDesc}
                   </p>
-                </GlowCard>
+                </SpotlightCard>
               </PreservedLink>
             ))}
           </div>
@@ -233,7 +285,7 @@ export const HomePage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {PROCESS_STEPS.map((item) => (
-              <GlowCard key={item.step} className="p-5 sm:p-6">
+              <SpotlightCard key={item.step} className="p-5 sm:p-6">
                 <span
                   className="inline-block text-xs font-extrabold px-2.5 py-1 rounded-md mb-3"
                   style={{
@@ -249,7 +301,7 @@ export const HomePage: React.FC = () => {
                 <p className="text-sm text-[#57534E] dark:text-[#B8BDC7] leading-relaxed">
                   {item.description}
                 </p>
-              </GlowCard>
+              </SpotlightCard>
             ))}
           </div>
         </div>
@@ -275,32 +327,31 @@ export const HomePage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {REVIEWS.map((review) => (
-              <blockquote
-                key={review.name}
-                className="bg-white border border-[#E5DFD5] dark:bg-[#161B22] dark:border-[#262C36] rounded-2xl p-5 sm:p-6 flex flex-col justify-between"
-              >
-                <div>
-                  <div
-                    role="img"
-                    className="flex items-center gap-0.5 mb-3"
-                    style={{ color: 'var(--brand-accent-ink)' }}
-                    aria-label="5 out of 5 stars"
-                  >
-                    {[1, 2, 3, 4, 5].map((n) => (
-                      <StarIcon key={n} className="w-4 h-4" />
-                    ))}
+              <SpotlightCard key={review.name} className="p-5 sm:p-6">
+                <blockquote className="h-full flex flex-col justify-between">
+                  <div>
+                    <div
+                      role="img"
+                      className="flex items-center gap-0.5 mb-3"
+                      style={{ color: 'var(--brand-accent-ink)' }}
+                      aria-label="5 out of 5 stars"
+                    >
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <StarIcon key={n} className="w-4 h-4" />
+                      ))}
+                    </div>
+                    <p className="text-sm text-[#292524] dark:text-[#D1D5DB] leading-relaxed">
+                      &ldquo;{review.quote}&rdquo;
+                    </p>
                   </div>
-                  <p className="text-sm text-[#292524] dark:text-[#D1D5DB] leading-relaxed">
-                    &ldquo;{review.quote}&rdquo;
-                  </p>
-                </div>
-                <footer className="mt-4 pt-3 border-t border-[#EFECE5] dark:border-[#262C36]">
-                  <div className="text-sm font-bold text-[#1C1917] dark:text-[#F5F5F4]">
-                    {review.name}
-                  </div>
-                  <div className="text-xs text-[#57534E] dark:text-[#9CA3AF]">{review.project}</div>
-                </footer>
-              </blockquote>
+                  <footer className="mt-4 pt-3 border-t border-[#EFECE5] dark:border-[#262C36]">
+                    <div className="text-sm font-bold text-[#1C1917] dark:text-[#F5F5F4]">
+                      {review.name}
+                    </div>
+                    <div className="text-xs text-[#57534E] dark:text-[#9CA3AF]">{review.project}</div>
+                  </footer>
+                </blockquote>
+              </SpotlightCard>
             ))}
           </div>
         </div>

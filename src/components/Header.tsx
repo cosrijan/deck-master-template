@@ -4,7 +4,7 @@ import { useBrand } from '../lib/brandConfig';
 import { useTheme } from '../lib/themeContext';
 import { PreservedLink } from './PreservedLink';
 import RubberSegment from './RubberSegment';
-import { PhoneIcon, MenuIcon, CloseIcon, SunIcon, MoonIcon } from './Icons';
+import { PhoneIcon, MenuIcon, CloseIcon, SunIcon, MoonIcon, CalculatorIcon } from './Icons';
 
 const NAV_ITEMS = [
   { label: 'Home', to: '/' },
@@ -20,7 +20,7 @@ function normalizePath(path: string): string {
 }
 
 export const Header: React.FC = () => {
-  const { shortName, phone, telHref, rawSearch } = useBrand();
+  const { shortName, phone, telHref, rawSearch, isPreview } = useBrand();
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
@@ -37,6 +37,18 @@ export const Header: React.FC = () => {
   const handleSegmentChange = (nextRoute: string) => {
     const activeSearch = location.search || rawSearch || '';
     navigate(`${nextRoute}${activeSearch}`);
+  };
+
+  const handleInstantEstimateClick = () => {
+    const activeSearch = location.search || rawSearch || '';
+    if (currentPath === '/') {
+      const target = document.getElementById('instant-estimator');
+      if (target) {
+        target.scrollIntoView({ behavior: isPreview ? 'auto' : 'smooth' });
+        return;
+      }
+    }
+    navigate(`/estimator${activeSearch}`);
   };
 
   return (
@@ -98,13 +110,21 @@ export const Header: React.FC = () => {
 
           <a
             href={telHref}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-bold border border-[#D6CEC2] dark:border-[#2B323D] bg-white dark:bg-[#161B22] text-[#1C1917] dark:text-[#F5F5F4] hover:border-[#A89F91] dark:hover:border-[#434D5D] transition-colors whitespace-nowrap"
+            className="md:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold border border-[#D6CEC2] dark:border-[#2B323D] bg-white dark:bg-[#161B22] text-[#1C1917] dark:text-[#F5F5F4] hover:border-[#A89F91] dark:hover:border-[#434D5D] transition-colors whitespace-nowrap"
             aria-label={`Call ${phone}`}
           >
             <PhoneIcon className="w-3.5 h-3.5 shrink-0" />
-            <span className="hidden sm:inline">{phone}</span>
-            <span className="sm:hidden">Call</span>
+            <span>Call</span>
           </a>
+
+          <button
+            type="button"
+            onClick={handleInstantEstimateClick}
+            className="btn-brand hidden md:inline-flex items-center gap-2 h-10 px-4 rounded-full text-sm font-bold shadow-sm whitespace-nowrap"
+          >
+            <CalculatorIcon className="w-4 h-4 shrink-0" />
+            <span>Instant Estimate</span>
+          </button>
 
           <button
             type="button"

@@ -9,6 +9,8 @@
   --brand-primary-soft: rgba(138, 62, 18, 0.12);
   --brand-accent-text: #DF8E5E;
   --brand-primary-soft-dark: rgba(223, 142, 94, 0.16);
+  --brand-primary-rgb: 138, 62, 18;
+  --brand-accent-text-rgb: 223, 142, 94;
   --brand-accent-ink: var(--brand-primary);
   --brand-badge-bg: var(--brand-primary-soft);
 }
@@ -53,63 +55,6 @@ html.dark body {
 
 .btn-brand:active {
   transform: translateY(1px);
-}
-
-/* Cursor-tracking spotlight fill + crisp border glow for Light & Dark Modes */
-.glow-card {
-  position: relative;
-  overflow: hidden;
-  --mouse-x: 50%;
-  --mouse-y: 50%;
-  --glow-fill: color-mix(in srgb, var(--brand-primary) 16%, transparent);
-  --glow-edge: color-mix(in srgb, var(--brand-primary) 55%, transparent);
-}
-
-html.dark .glow-card {
-  --glow-fill: color-mix(in srgb, var(--brand-accent-ink) 16%, transparent);
-  --glow-edge: color-mix(in srgb, var(--brand-accent-ink) 48%, transparent);
-}
-
-.glow-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 200ms ease;
-  background: radial-gradient(
-    340px circle at var(--mouse-x) var(--mouse-y),
-    var(--glow-fill),
-    transparent 68%
-  );
-}
-
-.glow-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.25px;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 200ms ease;
-  background: radial-gradient(
-    240px circle at var(--mouse-x) var(--mouse-y),
-    var(--glow-edge),
-    transparent 70%
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-}
-
-.glow-card:hover::before,
-.glow-card:hover::after {
-  opacity: 1;
 }
 
 /* Custom accessible range slider */

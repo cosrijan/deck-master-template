@@ -221,6 +221,19 @@
   }
 }
 
+@media (min-width: 768px) {
+  .fp-root {
+    height: auto !important;
+    padding-block: 4px;
+  }
+  .fp-track {
+    padding-block: 10px;
+  }
+  .fp-card {
+    max-height: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fp-cap > * {
     animation: none;

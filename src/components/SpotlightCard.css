@@ -1,0 +1,62 @@
+.spotlight-card {
+  --spotlight-card-surface: #FFFFFF;
+  --spotlight-card-border: #E5DFD5;
+  --spotlight-card-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+  --spotlight-dark-color: var(--brand-accent-text, #DF8E5E);
+  --spotlight-light-color: rgb(var(--brand-primary-rgb, 138, 62, 18));
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 1rem;
+  background-color: var(--spotlight-card-surface);
+  box-shadow: var(--spotlight-card-shadow);
+}
+
+html.dark .spotlight-card {
+  --spotlight-card-surface: #161B22;
+  --spotlight-card-border: #262C36;
+  --spotlight-card-shadow: none;
+}
+
+.spotlight-card__light,
+.spotlight-card__grain,
+.spotlight-card__border,
+.spotlight-card__edge {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.spotlight-card__light,
+.spotlight-card__grain {
+  z-index: -1;
+  opacity: 0;
+}
+
+.spotlight-card__grain {
+  background-size: 160px 160px;
+  mix-blend-mode: overlay;
+}
+
+.spotlight-card__border,
+.spotlight-card__edge {
+  z-index: 1;
+  padding: 1px;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+.spotlight-card__border {
+  background: var(--spotlight-card-border);
+}
+
+.spotlight-card__edge {
+  opacity: 0;
+}

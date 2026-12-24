@@ -1,7 +1,7 @@
 import React from 'react';
 import { useBrand, usePageTitle } from '../lib/brandConfig';
 import { SERVICES, MATERIAL_COMPARISON } from '../data/siteData';
-import { GlowCard } from '../components/GlowCard';
+import { SpotlightCard } from '../components/SpotlightCard';
 import { PreservedLink } from '../components/PreservedLink';
 import { CheckIcon, CalculatorIcon, PhoneIcon } from '../components/Icons';
 
@@ -32,7 +32,7 @@ export const ServicesPage: React.FC = () => {
         {/* 4 Dedicated Service Breakdowns */}
         <div className="space-y-6 mb-14">
           {SERVICES.map((service) => (
-            <GlowCard key={service.id} className="overflow-hidden">
+            <SpotlightCard key={service.id} className="overflow-hidden">
               <div className="grid grid-cols-1 lg:grid-cols-12">
                 <div className="lg:col-span-5 bg-[#E7E2D8] dark:bg-[#12161D]">
                   <img
@@ -98,7 +98,7 @@ export const ServicesPage: React.FC = () => {
                   </div>
                 </div>
               </div>
-            </GlowCard>
+            </SpotlightCard>
           ))}
         </div>
 

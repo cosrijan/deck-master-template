@@ -2,6 +2,7 @@ import React, { useState, type FormEvent } from 'react';
 import { useBrand } from '../lib/brandConfig';
 import { useTheme } from '../lib/themeContext';
 import GlideSelect, { type GlideSelectOption } from './GlideSelect';
+import { SpotlightCard } from './SpotlightCard';
 import {
   AwardIcon,
   CheckCircleIcon,
@@ -221,9 +222,9 @@ export const QuickQuoteBar: React.FC = () => {
           {TRUST_BADGES.map((badge) => {
             const Icon = badge.icon;
             return (
-              <div
+              <SpotlightCard
                 key={badge.id}
-                className="rounded-xl border border-[#E5DFD5] dark:border-[#262C36] bg-white dark:bg-[#12161D] px-3 py-3 sm:px-4 sm:py-4 flex items-start gap-2.5 sm:gap-3 min-w-0"
+                className="!rounded-xl px-3 py-3 sm:px-4 sm:py-4 flex items-start gap-2.5 sm:gap-3 min-w-0"
               >
                 <span
                   className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg grid place-items-center shrink-0"
@@ -242,7 +243,7 @@ export const QuickQuoteBar: React.FC = () => {
                     {badge.subtitle}
                   </p>
                 </div>
-              </div>
+              </SpotlightCard>
             );
           })}
         </div>
