@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 :root {
+  color-scheme: light;
   --brand-primary: #8A3E12;
   --brand-primary-hover: #75340F;
   --brand-primary-fg: #FFFFFF;
@@ -13,11 +14,20 @@
   --brand-accent-text-rgb: 223, 142, 94;
   --brand-accent-ink: var(--brand-primary);
   --brand-badge-bg: var(--brand-primary-soft);
+  --sb-track: #F7F5F0;
+  --sb-thumb: #C6C0B6;
+  --sb-thumb-hover: rgba(var(--brand-primary-rgb), 0.78);
+  --sb-thumb-active: var(--brand-primary);
 }
 
 html.dark {
+  color-scheme: dark;
   --brand-accent-ink: var(--brand-accent-text);
   --brand-badge-bg: var(--brand-primary-soft-dark);
+  --sb-track: #0E1116;
+  --sb-thumb: #2B3240;
+  --sb-thumb-hover: rgba(var(--brand-accent-text-rgb), 0.72);
+  --sb-thumb-active: var(--brand-primary);
 }
 
 html {
@@ -101,6 +111,16 @@ input[type='range'].brand-range::-moz-range-thumb {
 }
 
 /* Automated Mobile Screenshot Mode (?preview=1) */
+html[data-preview='1'] {
+  scrollbar-width: none;
+}
+
+html[data-preview='1']::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 html[data-preview='1'],
 html[data-preview='1'] * {
   animation-duration: 0ms !important;
@@ -112,4 +132,47 @@ html[data-preview='1'] * {
 
 html[data-preview='1'] .preview-hide {
   display: none !important;
+}
+
+/* Custom Theme-Matched Pill Scrollbar (pure CSS, zero JS overhead) */
+:not(.fp-track)::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+:not(.fp-track)::-webkit-scrollbar-track {
+  background: var(--sb-track);
+}
+
+:not(.fp-track)::-webkit-scrollbar-thumb {
+  background-color: var(--sb-thumb);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+:not(.fp-track)::-webkit-scrollbar-thumb:hover {
+  background-color: var(--sb-thumb-hover);
+}
+
+:not(.fp-track)::-webkit-scrollbar-thumb:active {
+  background-color: var(--sb-thumb-active);
+}
+
+:not(.fp-track)::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+:not(.fp-track)::-webkit-scrollbar-corner {
+  background: var(--sb-track);
+}
+
+/* Firefox thin scrollbar fallback isolated so Chromium/Safari keep ::-webkit-scrollbar */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--sb-thumb) var(--sb-track);
+  }
 }
