@@ -5,6 +5,7 @@ import { BrandProvider, useBrand } from './lib/brandConfig';
 import { ThemeProvider } from './lib/themeContext';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
+import { CustomScrollbar } from './components/CustomScrollbar';
 import { HomePage } from './pages/HomePage';
 import { ServicesPage } from './pages/ServicesPage';
 import { PortfolioPage } from './pages/PortfolioPage';
@@ -127,6 +128,7 @@ const AppShell: React.FC = () => {
         </main>
         <Footer />
       </div>
+      <CustomScrollbar />
     </>
   );
 };

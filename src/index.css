@@ -3,7 +3,6 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: light;
   --brand-primary: #8A3E12;
   --brand-primary-hover: #75340F;
   --brand-primary-fg: #FFFFFF;
@@ -14,20 +13,24 @@
   --brand-accent-text-rgb: 223, 142, 94;
   --brand-accent-ink: var(--brand-primary);
   --brand-badge-bg: var(--brand-primary-soft);
-  --sb-track: #F7F5F0;
-  --sb-thumb: #C6C0B6;
-  --sb-thumb-hover: rgba(var(--brand-primary-rgb), 0.78);
-  --sb-thumb-active: var(--brand-primary);
 }
 
 html.dark {
-  color-scheme: dark;
   --brand-accent-ink: var(--brand-accent-text);
   --brand-badge-bg: var(--brand-primary-soft-dark);
-  --sb-track: #0E1116;
-  --sb-thumb: #2B3240;
-  --sb-thumb-hover: rgba(var(--brand-accent-text-rgb), 0.72);
-  --sb-thumb-active: var(--brand-primary);
+}
+
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 html {
@@ -111,16 +114,6 @@ input[type='range'].brand-range::-moz-range-thumb {
 }
 
 /* Automated Mobile Screenshot Mode (?preview=1) */
-html[data-preview='1'] {
-  scrollbar-width: none;
-}
-
-html[data-preview='1']::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-}
-
 html[data-preview='1'],
 html[data-preview='1'] * {
   animation-duration: 0ms !important;
@@ -134,45 +127,83 @@ html[data-preview='1'] .preview-hide {
   display: none !important;
 }
 
-/* Custom Theme-Matched Pill Scrollbar (pure CSS, zero JS overhead) */
-:not(.fp-track)::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+/* Auto-Hiding Brand-Accent Overlay Scrollbar */
+.custom-scrollbar-hit {
+  pointer-events: none;
+  transition: opacity 260ms ease;
 }
 
-:not(.fp-track)::-webkit-scrollbar-track {
-  background: var(--sb-track);
+@media (hover: hover) and (pointer: fine) {
+  .custom-scrollbar-hit {
+    pointer-events: auto;
+  }
 }
 
-:not(.fp-track)::-webkit-scrollbar-thumb {
-  background-color: var(--sb-thumb);
+.custom-scrollbar-rail {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  right: 4px;
+  width: 6px;
   border-radius: 9999px;
-  border: 2px solid transparent;
-  background-clip: content-box;
+  opacity: 0;
+  background-color: rgba(0, 0, 0, 0.05);
+  transition: opacity 180ms ease, width 160ms ease;
+  pointer-events: none;
 }
 
-:not(.fp-track)::-webkit-scrollbar-thumb:hover {
-  background-color: var(--sb-thumb-hover);
+html.dark .custom-scrollbar-rail {
+  background-color: rgba(255, 255, 255, 0.06);
 }
 
-:not(.fp-track)::-webkit-scrollbar-thumb:active {
-  background-color: var(--sb-thumb-active);
+.custom-scrollbar-hit[data-hovered='1'] .custom-scrollbar-rail,
+.custom-scrollbar-hit[data-dragging='1'] .custom-scrollbar-rail {
+  opacity: 1;
+  width: 8px;
 }
 
-:not(.fp-track)::-webkit-scrollbar-button {
-  display: none;
-  width: 0;
-  height: 0;
+.custom-scrollbar-thumb {
+  position: absolute;
+  top: 8px;
+  right: 4px;
+  width: 4px;
+  min-height: 40px;
+  border-radius: 9999px;
+  background-color: var(--brand-primary);
+  will-change: transform;
+  cursor: grab;
+  transition:
+    width 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
-:not(.fp-track)::-webkit-scrollbar-corner {
-  background: var(--sb-track);
+@media (min-width: 768px) {
+  .custom-scrollbar-thumb {
+    width: 6px;
+  }
 }
 
-/* Firefox thin scrollbar fallback isolated so Chromium/Safari keep ::-webkit-scrollbar */
-@supports not selector(::-webkit-scrollbar) {
-  html {
-    scrollbar-width: thin;
-    scrollbar-color: var(--sb-thumb) var(--sb-track);
+.custom-scrollbar-hit[data-hovered='1'] .custom-scrollbar-thumb,
+.custom-scrollbar-hit[data-dragging='1'] .custom-scrollbar-thumb {
+  width: 8px;
+  background-color: var(--brand-primary-hover);
+}
+
+html.dark .custom-scrollbar-hit[data-hovered='1'] .custom-scrollbar-thumb,
+html.dark .custom-scrollbar-hit[data-dragging='1'] .custom-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--brand-primary) 82%, white 18%);
+}
+
+.custom-scrollbar-hit[data-dragging='1'] .custom-scrollbar-thumb {
+  cursor: grabbing;
+  box-shadow: 0 0 8px rgba(var(--brand-primary-rgb), 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .custom-scrollbar-hit,
+  .custom-scrollbar-rail,
+  .custom-scrollbar-thumb {
+    transition: none;
   }
 }
