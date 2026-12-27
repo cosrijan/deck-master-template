@@ -1,7 +1,7 @@
 import React from 'react';
 import { useBrand } from '../lib/brandConfig';
 import { PreservedLink } from './PreservedLink';
-import { PhoneIcon, MapPinIcon } from './Icons';
+import { BrandLogoIcon, PhoneIcon, MapPinIcon } from './Icons';
 
 export const Footer: React.FC = () => {
   const { company, shortName, city, phone, telHref } = useBrand();
@@ -15,14 +15,16 @@ export const Footer: React.FC = () => {
           <div>
             <div className="flex items-center gap-2.5 mb-3">
               <span
-                className="w-2 h-6 rounded-sm"
-                style={{ backgroundColor: 'var(--brand-accent-ink)' }}
+                className="w-8 h-8 rounded-lg grid place-items-center shrink-0 shadow-sm"
+                style={{
+                  backgroundColor: 'var(--brand-primary)',
+                  color: 'var(--brand-primary-fg)',
+                }}
                 aria-hidden="true"
-              />
-              <span
-                className="font-extrabold text-lg tracking-tight"
-                style={{ color: 'var(--brand-accent-ink)' }}
               >
+                <BrandLogoIcon className="w-[18px] h-[18px]" />
+              </span>
+              <span className="font-extrabold text-lg tracking-tight text-[#1C1917] dark:text-[#F5F5F4]">
                 {shortName}
               </span>
             </div>
@@ -56,6 +58,11 @@ export const Footer: React.FC = () => {
               <li>
                 <PreservedLink to="/estimator" className="hover:underline">
                   Instant Ballpark Estimator
+                </PreservedLink>
+              </li>
+              <li>
+                <PreservedLink to="/about" className="hover:underline">
+                  About Our Crew &amp; Standards
                 </PreservedLink>
               </li>
               <li>

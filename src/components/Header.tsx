@@ -4,13 +4,22 @@ import { useBrand } from '../lib/brandConfig';
 import { useTheme } from '../lib/themeContext';
 import { PreservedLink } from './PreservedLink';
 import RubberSegment from './RubberSegment';
-import { PhoneIcon, MenuIcon, CloseIcon, SunIcon, MoonIcon, CalculatorIcon } from './Icons';
+import {
+  BrandLogoIcon,
+  PhoneIcon,
+  MenuIcon,
+  CloseIcon,
+  SunIcon,
+  MoonIcon,
+  CalculatorIcon,
+} from './Icons';
 
 const NAV_ITEMS = [
   { label: 'Home', to: '/' },
   { label: 'Services', to: '/services' },
   { label: 'Portfolio', to: '/portfolio' },
   { label: 'Estimator', to: '/estimator' },
+  { label: 'About', to: '/about' },
   { label: 'Contact', to: '/contact' },
 ] as const;
 
@@ -54,27 +63,29 @@ export const Header: React.FC = () => {
   return (
     <header className="sticky top-0 z-40 bg-[#FAF8F5]/95 dark:bg-[#0E1116]/95 backdrop-blur-sm border-b border-[#E5DFD5] dark:border-[#262C36] transition-colors duration-200">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
-        {/* Typographic Brand Wordmark */}
+        {/* Website Icon Badge + Crisp Wordmark */}
         <PreservedLink
           to="/"
-          className="flex items-center gap-2.5 min-w-0 shrink group"
+          className="flex items-center gap-2.5 min-w-0 max-w-[230px] xl:max-w-xs shrink group"
           aria-label={`${shortName} — Home`}
         >
           <span
-            className="w-2.5 h-7 rounded-sm shrink-0"
-            style={{ backgroundColor: 'var(--brand-accent-ink)' }}
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg grid place-items-center shrink-0 shadow-sm transition-transform duration-200 group-hover:scale-[1.03]"
+            style={{
+              backgroundColor: 'var(--brand-primary)',
+              color: 'var(--brand-primary-fg)',
+            }}
             aria-hidden="true"
-          />
-          <span
-            className="font-extrabold tracking-tight text-[15px] sm:text-lg leading-tight truncate"
-            style={{ color: 'var(--brand-accent-ink)' }}
           >
+            <BrandLogoIcon className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
+          </span>
+          <span className="font-extrabold tracking-tight text-[15px] sm:text-base xl:text-lg leading-tight truncate text-[#1C1917] dark:text-[#F5F5F4]">
             {shortName}
           </span>
         </PreservedLink>
 
         {/* Desktop RubberSegment Navigation */}
-        <nav aria-label="Main navigation" className="hidden md:flex items-center">
+        <nav aria-label="Main navigation" className="hidden lg:flex items-center">
           <RubberSegment
             items={NAV_ITEMS.map((item) => ({ value: item.to, label: item.label }))}
             value={activeRouteValue}
@@ -110,7 +121,7 @@ export const Header: React.FC = () => {
 
           <a
             href={telHref}
-            className="md:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold border border-[#D6CEC2] dark:border-[#2B323D] bg-white dark:bg-[#161B22] text-[#1C1917] dark:text-[#F5F5F4] hover:border-[#A89F91] dark:hover:border-[#434D5D] transition-colors whitespace-nowrap"
+            className="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold border border-[#D6CEC2] dark:border-[#2B323D] bg-white dark:bg-[#161B22] text-[#1C1917] dark:text-[#F5F5F4] hover:border-[#A89F91] dark:hover:border-[#434D5D] transition-colors whitespace-nowrap"
             aria-label={`Call ${phone}`}
           >
             <PhoneIcon className="w-3.5 h-3.5 shrink-0" />
@@ -120,7 +131,7 @@ export const Header: React.FC = () => {
           <button
             type="button"
             onClick={handleInstantEstimateClick}
-            className="btn-brand hidden md:inline-flex items-center gap-2 h-10 px-4 rounded-full text-sm font-bold shadow-sm whitespace-nowrap"
+            className="btn-brand hidden lg:inline-flex items-center gap-2 h-10 px-4 rounded-full text-sm font-bold shadow-sm whitespace-nowrap"
           >
             <CalculatorIcon className="w-4 h-4 shrink-0" />
             <span>Instant Estimate</span>
@@ -129,7 +140,7 @@ export const Header: React.FC = () => {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#E5DFD5] dark:border-[#2B323D] bg-white dark:bg-[#161B22] text-[#1C1917] dark:text-[#F5F5F4] hover:bg-[#F0ECE4] dark:hover:bg-[#1F2630] transition-colors shrink-0"
+            className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#E5DFD5] dark:border-[#2B323D] bg-white dark:bg-[#161B22] text-[#1C1917] dark:text-[#F5F5F4] hover:bg-[#F0ECE4] dark:hover:bg-[#1F2630] transition-colors shrink-0"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-nav-drawer"
@@ -144,7 +155,7 @@ export const Header: React.FC = () => {
         <nav
           id="mobile-nav-drawer"
           aria-label="Mobile navigation"
-          className="md:hidden border-t border-[#E5DFD5] dark:border-[#262C36] bg-[#FAF8F5] dark:bg-[#12161D] px-4 py-3"
+          className="lg:hidden border-t border-[#E5DFD5] dark:border-[#262C36] bg-[#FAF8F5] dark:bg-[#12161D] px-4 py-3"
         >
           <div className="flex flex-col gap-1.5">
             {NAV_ITEMS.map((item) => {

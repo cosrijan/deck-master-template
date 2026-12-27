@@ -2,6 +2,7 @@ import React from 'react';
 import type { PortfolioProject } from '../data/siteData';
 import { useTheme } from '../lib/themeContext';
 import FlipCard from './FlipCard';
+import { CheckIcon } from './Icons';
 
 interface PortfolioCardProps {
   project: PortfolioProject;
@@ -45,37 +46,85 @@ export const PortfolioCard: React.FC<PortfolioCardProps> = ({ project }) => {
 
   const backFace = (
     <div className="w-full h-full p-4 sm:p-5 flex flex-col justify-between text-left">
-      <div>
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-          <span
-            className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold"
-            style={{
-              backgroundColor: 'var(--brand-badge-bg)',
-              color: 'var(--brand-accent-ink)',
-            }}
-          >
-            {project.category}
-          </span>
-          <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EFECE5] text-[#1C1917] dark:bg-[#232A35] dark:text-[#F5F5F4]">
-            {project.sqft}
-          </span>
+      <div className="space-y-2 sm:space-y-3">
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <span
+              className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold"
+              style={{
+                backgroundColor: 'var(--brand-badge-bg)',
+                color: 'var(--brand-accent-ink)',
+              }}
+            >
+              {project.category}
+            </span>
+            <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EFECE5] text-[#1C1917] dark:bg-[#232A35] dark:text-[#F5F5F4]">
+              {project.sqft}
+            </span>
+          </div>
+
+          <h3 className="text-sm sm:text-base font-extrabold text-[#1C1917] dark:text-[#F5F5F4] leading-snug">
+            {project.title}
+          </h3>
         </div>
 
-        <h3 className="text-base sm:text-lg font-extrabold text-[#1C1917] dark:text-[#F5F5F4] leading-snug">
-          {project.title}
-        </h3>
-
-        <p className="mt-2 text-xs sm:text-sm text-[#44403C] dark:text-[#B8BDC7] leading-relaxed">
-          {project.highlight}
+        <p className="text-[11.5px] sm:text-xs text-[#44403C] dark:text-[#B8BDC7] leading-relaxed">
+          {project.description}
         </p>
 
-        <div className="mt-3 pt-2.5 border-t border-[#EFECE5] dark:border-[#262C36] text-xs">
-          <span className="font-semibold text-[#57534E] dark:text-[#9CA3AF]">Material: </span>
-          <span className="font-bold text-[#1C1917] dark:text-[#F5F5F4]">{project.material}</span>
+        {/* Compact 2x2 Spec Grid */}
+        <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 rounded-xl bg-[#FAF8F5] dark:bg-[#0E1116]/75 border border-[#E5DFD5] dark:border-[#262C36] p-2.5 text-[11px]">
+          <div className="min-w-0">
+            <span className="block text-[10px] font-semibold uppercase tracking-wide text-[#78716C] dark:text-[#9CA3AF]">
+              Material
+            </span>
+            <span className="block font-bold text-[#1C1917] dark:text-[#F5F5F4] truncate">
+              {project.material}
+            </span>
+          </div>
+          <div className="min-w-0">
+            <span className="block text-[10px] font-semibold uppercase tracking-wide text-[#78716C] dark:text-[#9CA3AF]">
+              Area
+            </span>
+            <span className="block font-bold text-[#1C1917] dark:text-[#F5F5F4] truncate">
+              {project.sqft}
+            </span>
+          </div>
+          <div className="min-w-0">
+            <span className="block text-[10px] font-semibold uppercase tracking-wide text-[#78716C] dark:text-[#9CA3AF]">
+              Timeline
+            </span>
+            <span className="block font-bold text-[#1C1917] dark:text-[#F5F5F4] truncate">
+              {project.timeline}
+            </span>
+          </div>
+          <div className="min-w-0">
+            <span className="block text-[10px] font-semibold uppercase tracking-wide text-[#78716C] dark:text-[#9CA3AF]">
+              Warranty
+            </span>
+            <span className="block font-bold text-[#1C1917] dark:text-[#F5F5F4] truncate">
+              {project.warranty}
+            </span>
+          </div>
         </div>
+
+        {/* 3 Concise Build Highlights */}
+        <ul className="space-y-1">
+          {project.highlights.map((item) => (
+            <li
+              key={item}
+              className="flex items-start gap-1.5 text-[11px] sm:text-xs text-[#292524] dark:text-[#E5E7EB] leading-snug"
+            >
+              <span style={{ color: 'var(--brand-accent-ink)' }} className="mt-0.5 shrink-0">
+                <CheckIcon className="w-3.5 h-3.5" />
+              </span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
       </div>
 
-      <p className="text-[11px] font-semibold text-[#57534E] dark:text-[#9CA3AF] pt-2">
+      <p className="text-[11px] font-semibold text-[#57534E] dark:text-[#9CA3AF] pt-2 mt-2 border-t border-[#EFECE5] dark:border-[#262C36]">
         &larr; Click to flip back
       </p>
     </div>
@@ -103,7 +152,7 @@ export const PortfolioCard: React.FC<PortfolioCardProps> = ({ project }) => {
       shadowColor="#000000"
       shadowOpacity={isDark ? 0.45 : 0.14}
       ariaLabel={`${project.title} — flip card for build specs`}
-      className="min-h-[265px]"
+      className="min-h-[440px] md:min-h-[380px]"
     />
   );
 };

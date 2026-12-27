@@ -24,7 +24,11 @@ export interface PortfolioProject {
   category: Exclude<PortfolioCategory, 'All'>;
   sqft: string;
   material: string;
+  timeline: string;
+  warranty: string;
   highlight: string;
+  description: string;
+  highlights: [string, string, string];
   image: string;
   width: number;
   height: number;
@@ -171,7 +175,16 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     category: 'Composite Decks',
     sqft: '480 sq ft',
     material: 'TimberTech Composite + Cedar',
+    timeline: '6 Build Days',
+    warranty: '25-Yr Board · 5-Yr Labor',
     highlight: 'Picture-frame steps, black aluminum railings, custom 12x14 pergola',
+    description:
+      'Replaced a cracked concrete pad with an upper dining deck stepped down to a lounge terrace. Built on a 12" on-center subframe with dual-tone picture-frame trim.',
+    highlights: [
+      'Frost-depth concrete piers with elevated post bases',
+      'Hidden stainless fasteners & mitered picture-frame border',
+      '12×14 Western Red Cedar pergola & powder-coated railings',
+    ],
     image: '/images/two-level-composite-deck.webp',
     width: 1040,
     height: 780,
@@ -183,7 +196,16 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     category: 'Wood Decks',
     sqft: '320 sq ft',
     material: 'Clear Western Red Cedar',
+    timeline: '4 Build Days',
+    warranty: '5-Yr Workmanship',
     highlight: 'Full-width box stairs and wrap-around perimeter bench seating',
+    description:
+      'Constructed a low-profile timber entertaining platform over compacted gravel and poured concrete piers. Wrap-around bench seating removes railing clutter while keeping traffic open.',
+    highlights: [
+      'Kiln-dried Western Red Cedar decking & sealed cut ends',
+      'Wrap-around mortised perimeter bench seating',
+      'Full-width mitered box steps facing the main lawn',
+    ],
     image: '/images/cedar-wood-deck.webp',
     width: 800,
     height: 600,
@@ -194,8 +216,17 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     title: 'Heavy-Timber Cedar Pergola over Stone Patio',
     category: 'Pergolas & Patios',
     sqft: '280 sq ft',
-    material: '6x6 & 8x8 Western Red Cedar',
+    material: '6×6 & 8×8 Western Red Cedar',
+    timeline: '3 Build Days',
+    warranty: '5-Yr Structural Warranty',
     highlight: 'Notched beams, angled knee braces, black steel post bases',
+    description:
+      'Designed an architectural shade structure anchored cleanly into new poured footings beneath an existing flagstone patio. Angled rafter tails filter afternoon heat without darkening nearby windows.',
+    highlights: [
+      '6×6 rough-sawn cedar posts anchored to buried concrete piers',
+      'CNC-notched rafters & lagged 45-degree knee braces',
+      'Satin-matte architectural steel post bases & carriage hardware',
+    ],
     image: '/images/covered-patio-pergola.webp',
     width: 800,
     height: 600,
@@ -207,7 +238,16 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     category: 'Elevated & Stairs',
     sqft: '360 sq ft',
     material: 'Trex Transcend Composite',
+    timeline: '7 Build Days',
+    warranty: '25-Yr Board · 5-Yr Labor',
     highlight: 'Deep poured concrete piers, dry patio below, wide 5-foot stairs',
+    description:
+      'Engineered an elevated walkout platform tied into a multi-story ledger with engineered structural screws and metal Z-flashing. Wide five-foot stairs open cleanly onto the lower backyard patio.',
+    highlights: [
+      'Deep 42" frost-depth concrete footings & steel-reinforced beams',
+      'Multi-layer butyl flashing & double joist-hanger hardware',
+      'Five-foot open stair run with continuous graspable handrail',
+    ],
     image: '/images/elevated-deck-stairs.webp',
     width: 800,
     height: 600,
@@ -219,7 +259,16 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     category: 'Composite Decks',
     sqft: '260 sq ft',
     material: 'Capped Composite + LED Risers',
+    timeline: '3 Build Days',
+    warranty: '25-Yr Fade & Stain · 5-Yr Labor',
     highlight: '45-degree picture-frame corners, hidden clips, low-voltage step lights',
+    description:
+      'Stripped weathered pine boards down to a structurally sound subframe, leveled every joist crown, and wrapped framing in waterproof butyl tape before laying capped composite planks.',
+    highlights: [
+      'Full joist inspection, blocking additions & butyl joist tape',
+      'Tight 45-degree picture-frame corners with color-matched Cortex plugs',
+      'Warm 2700K recessed low-voltage LED stair riser lighting',
+    ],
     image: '/images/deck-resurfacing-detail.webp',
     width: 800,
     height: 600,
@@ -231,7 +280,16 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     category: 'Wood Decks',
     sqft: '420 sq ft',
     material: 'Cedar Decking + PT Subframe',
+    timeline: '5 Build Days',
+    warranty: '5-Yr Workmanship',
     highlight: 'Dual sliding-door access, corner mitered steps, clean lawn transition',
+    description:
+      'Linked two separate rear patio doors into one unified multi-zone gathering space built over compacted stone drainage fabric. Ground-level step skirts tie cleanly into perimeter landscaping.',
+    highlights: [
+      'Ground-contact #1 pressure-treated joists spaced 16" on-center',
+      'Dual-entry step landing connecting both rear sliding doors',
+      'Ventilated skirting & stone splash-block perimeter border',
+    ],
     image: '/images/backyard-patio-living.webp',
     width: 720,
     height: 540,

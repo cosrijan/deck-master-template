@@ -9,6 +9,7 @@ import { HomePage } from './pages/HomePage';
 import { ServicesPage } from './pages/ServicesPage';
 import { PortfolioPage } from './pages/PortfolioPage';
 import { EstimatorPage } from './pages/EstimatorPage';
+import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { TermsPage } from './pages/TermsPage';
@@ -19,7 +20,8 @@ const ROUTE_ORDER: Record<string, number> = {
   '/services': 1,
   '/portfolio': 2,
   '/estimator': 3,
-  '/contact': 4,
+  '/about': 4,
+  '/contact': 5,
 };
 
 function normalizePath(pathname: string): string {
@@ -78,6 +80,7 @@ const AppShell: React.FC = () => {
       <Route path="/services" element={<ServicesPage />} />
       <Route path="/portfolio" element={<PortfolioPage />} />
       <Route path="/estimator" element={<EstimatorPage />} />
+      <Route path="/about" element={<AboutPage />} />
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/privacy" element={<PrivacyPolicyPage />} />
       <Route path="/terms" element={<TermsPage />} />

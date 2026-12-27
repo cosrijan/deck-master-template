@@ -34,6 +34,12 @@ const ROUTES = [
       'Calculate an instant 4-step ballpark cost estimate for your custom composite deck, cedar deck, or pergola build in Austin, TX.',
   },
   {
+    path: '/about',
+    title: 'About & Build Standards | Timberline Deck & Patio — Austin, TX',
+    description:
+      'Meet lead builder David Mercer and learn about our frost-depth concrete footings, flashed ledger boards, and 5-year workmanship warranty in Austin, TX.',
+  },
+  {
     path: '/contact',
     title: 'Contact | Timberline Deck & Patio — Austin, TX',
     description:

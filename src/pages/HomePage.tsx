@@ -99,9 +99,9 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
 
-            {/* Right Column (Desktop lg+): Frosted-Glass Owner Trust Card */}
+            {/* Right Column (Desktop lg+): Translucent Frosted-Glass Owner Card */}
             <div className="hidden lg:block lg:col-span-5 lg:mt-8">
-              <div className="rounded-2xl bg-[#0A0D0C]/80 border border-white/15 backdrop-blur-md p-6 space-y-4 shadow-2xl">
+              <div className="rounded-2xl bg-[#0B0E14]/42 border border-white/20 backdrop-blur-md backdrop-saturate-150 p-5 xl:p-6 space-y-4 shadow-2xl">
                 <div className="flex items-center gap-4">
                   <img
                     src="/images/owner-portrait.webp"
@@ -113,38 +113,40 @@ export const HomePage: React.FC = () => {
                     className="w-16 h-16 rounded-full object-cover border-2 border-white/25 shrink-0"
                   />
                   <div className="min-w-0">
-                    <p className="text-base font-bold text-white">David Mercer</p>
+                    <p className="text-base font-bold text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
+                      David Mercer
+                    </p>
                     <p
-                      className="text-xs font-semibold mt-0.5"
+                      className="text-xs font-semibold mt-0.5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)]"
                       style={{ color: 'var(--brand-accent-text)' }}
                     >
                       Owner &amp; Lead Builder · 20+ Years in {city}
                     </p>
                   </div>
                 </div>
-                <blockquote className="text-sm text-white/90 leading-relaxed">
+                <blockquote className="text-sm text-white/95 leading-relaxed drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]">
                   &ldquo;Every footing we pour goes below frost line with flashed ledger boards and
                   structural hardware—never cut corners—so your deck stays rock-solid for
                   decades.&rdquo;
                 </blockquote>
-                <div className="pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs font-semibold text-white/90">
-                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                <div className="pt-3 border-t border-white/20 flex items-center justify-between gap-2 text-[11px] xl:text-xs font-semibold text-white/95 whitespace-nowrap drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
+                  <span className="inline-flex items-center gap-1 shrink-0">
                     <span style={{ color: 'var(--brand-accent-text)' }} className="shrink-0">
                       <CheckIcon className="w-3.5 h-3.5" />
                     </span>
-                    Deep Poured Footings
+                    Poured Footings
                   </span>
-                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                  <span className="inline-flex items-center gap-1 shrink-0">
                     <span style={{ color: 'var(--brand-accent-text)' }} className="shrink-0">
                       <CheckIcon className="w-3.5 h-3.5" />
                     </span>
-                    Code-Compliant Framing
+                    Code Framing
                   </span>
-                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                  <span className="inline-flex items-center gap-1 shrink-0">
                     <span style={{ color: 'var(--brand-accent-text)' }} className="shrink-0">
                       <CheckIcon className="w-3.5 h-3.5" />
                     </span>
-                    5-Yr Workmanship
+                    5-Yr Warranty
                   </span>
                 </div>
               </div>
