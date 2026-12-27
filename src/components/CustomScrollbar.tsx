@@ -26,7 +26,12 @@ export const CustomScrollbar: React.FC = () => {
   const thumbRef = useRef<HTMLDivElement | null>(null);
   const rafRef = useRef<number>(0);
   const idleTimerRef = useRef<number>(0);
-  const dragRef = useRef<{ startY: number; startScrollTop: number } | null>(null);
+  const dragRef = useRef<{
+    startY: number;
+    startScrollTop: number;
+    startThumbY: number;
+    pointerId: number;
+  } | null>(null);
   const metricsRef = useRef({
     maxScroll: 0,
     trackH: 0,
@@ -35,6 +40,11 @@ export const CustomScrollbar: React.FC = () => {
 
   useEffect(() => {
     setMounted(true);
+    return () => {
+      if (typeof document !== 'undefined') {
+        delete document.documentElement.dataset.scrollbarDragging;
+      }
+    };
   }, []);
 
   const syncGeometryAndPosition = useCallback(() => {
@@ -58,7 +68,7 @@ export const CustomScrollbar: React.FC = () => {
     metricsRef.current = { maxScroll, trackH, thumbH };
 
     const thumb = thumbRef.current;
-    if (thumb) {
+    if (thumb && !dragRef.current) {
       const scrollableTrack = Math.max(0, trackH - thumbH);
       const scrollY = Math.max(0, Math.min(maxScroll, window.scrollY));
       const y = maxScroll > 0 ? (scrollY / maxScroll) * scrollableTrack : 0;
@@ -128,12 +138,21 @@ export const CustomScrollbar: React.FC = () => {
     };
   }, [mounted, isPreview, location.pathname, location.search, syncGeometryAndPosition]);
 
+  const finishDrag = useCallback(() => {
+    if (typeof document !== 'undefined') {
+      delete document.documentElement.dataset.scrollbarDragging;
+    }
+    dragRef.current = null;
+    setIsDragging(false);
+  }, []);
+
   // Interactive thumb drag handlers
   useEffect(() => {
     if (!isDragging || typeof window === 'undefined') return undefined;
 
     const prevSelect = document.documentElement.style.userSelect;
     document.documentElement.style.userSelect = 'none';
+    document.documentElement.dataset.scrollbarDragging = 'true';
 
     const onPointerMove = (e: PointerEvent) => {
       const drag = dragRef.current;
@@ -141,16 +160,22 @@ export const CustomScrollbar: React.FC = () => {
       const { maxScroll, trackH, thumbH } = metricsRef.current;
       const scrollableTrack = Math.max(1, trackH - thumbH);
       const deltaY = e.clientY - drag.startY;
-      const nextTop = Math.max(
-        0,
-        Math.min(maxScroll, drag.startScrollTop + (deltaY / scrollableTrack) * maxScroll)
-      );
-      window.scrollTo({ top: nextTop, behavior: 'auto' });
+      const thumbY = Math.max(0, Math.min(scrollableTrack, drag.startThumbY + deltaY));
+      const nextTop = maxScroll > 0 ? (thumbY / scrollableTrack) * maxScroll : 0;
+
+      if (thumbRef.current) {
+        thumbRef.current.style.transform = `translate3d(0, ${thumbY.toFixed(2)}px, 0)`;
+      }
+      window.scrollTo({
+        top: nextTop,
+        left: window.scrollX,
+        behavior: 'instant' as ScrollBehavior,
+      });
     };
 
     const stopDrag = () => {
-      dragRef.current = null;
-      setIsDragging(false);
+      finishDrag();
+      syncGeometryAndPosition();
     };
 
     window.addEventListener('pointermove', onPointerMove);
@@ -159,11 +184,12 @@ export const CustomScrollbar: React.FC = () => {
 
     return () => {
       document.documentElement.style.userSelect = prevSelect;
+      delete document.documentElement.dataset.scrollbarDragging;
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', stopDrag);
       window.removeEventListener('pointercancel', stopDrag);
     };
-  }, [isDragging]);
+  }, [isDragging, finishDrag, syncGeometryAndPosition]);
 
   if (!mounted || isPreview) return null;
 
@@ -173,9 +199,21 @@ export const CustomScrollbar: React.FC = () => {
     if (e.button !== 0 || !hasOverflow) return;
     e.stopPropagation();
     e.preventDefault();
+    document.documentElement.dataset.scrollbarDragging = 'true';
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore synthetic/unsupported capture environments
+    }
+    const { maxScroll, trackH, thumbH } = metricsRef.current;
+    const scrollableTrack = Math.max(0, trackH - thumbH);
+    const startScrollTop = window.scrollY;
+    const startThumbY = maxScroll > 0 ? (startScrollTop / maxScroll) * scrollableTrack : 0;
     dragRef.current = {
       startY: e.clientY,
-      startScrollTop: window.scrollY,
+      startScrollTop,
+      startThumbY,
+      pointerId: e.pointerId,
     };
     setIsDragging(true);
   };
@@ -224,6 +262,10 @@ export const CustomScrollbar: React.FC = () => {
         ref={thumbRef}
         data-custom-scrollbar-thumb="true"
         onPointerDown={handleThumbPointerDown}
+        onLostPointerCapture={() => {
+          finishDrag();
+          syncGeometryAndPosition();
+        }}
         className="custom-scrollbar-thumb"
       />
     </div>

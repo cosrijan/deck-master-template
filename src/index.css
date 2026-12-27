@@ -113,6 +113,10 @@ input[type='range'].brand-range::-moz-range-thumb {
   cursor: pointer;
 }
 
+html[data-scrollbar-dragging='true'] {
+  scroll-behavior: auto !important;
+}
+
 /* Automated Mobile Screenshot Mode (?preview=1) */
 html[data-preview='1'],
 html[data-preview='1'] * {
