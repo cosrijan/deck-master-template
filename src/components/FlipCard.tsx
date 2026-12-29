@@ -100,6 +100,7 @@ export default function FlipCard({
     y: number;
     base: number;
     moved: boolean;
+    scrolled: boolean;
     slop: number;
     hist: { t: number; v: number }[];
   } | null>(null);
@@ -182,11 +183,6 @@ export default function FlipCard({
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (disabled || e.button !== 0 || grip.current) return;
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {
-      // Ignore pointer capture errors
-    }
     spin.current?.stop();
     grip.current = {
       id: e.pointerId,
@@ -194,6 +190,7 @@ export default function FlipCard({
       y: e.clientY,
       base: turn.get(),
       moved: false,
+      scrolled: false,
       slop: e.pointerType === 'touch' ? SLOP.coarse : SLOP.fine,
       hist: [],
     };
@@ -203,10 +200,24 @@ export default function FlipCard({
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const g = grip.current;
     if (g && g.id === e.pointerId) {
+      if (g.scrolled) return;
       const d = axis === 'x' ? e.clientY - g.y : e.clientX - g.x;
+      const cross = axis === 'x' ? e.clientX - g.x : e.clientY - g.y;
       if (!g.moved) {
+        if (Math.abs(cross) >= g.slop && Math.abs(cross) > Math.abs(d)) {
+          g.scrolled = true;
+          setDragging(false);
+          if (e.pointerType === 'touch' || !rootRef.current?.matches(':hover')) rest();
+          else if (!reduce) lift.set(hoverScale);
+          return;
+        }
         if (Math.abs(d) < g.slop || !draggable || reduce) return;
         g.moved = true;
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore pointer capture errors
+        }
         setDragging(true);
         lift.set(hoverScale);
         tiltX.set(0);
@@ -250,6 +261,10 @@ export default function FlipCard({
     setDragging(false);
     if (e.pointerType === 'touch' || !rootRef.current?.matches(':hover')) rest();
     else if (!reduce) lift.set(hoverScale);
+    if (g.scrolled) {
+      settle(target.current, 0, false);
+      return;
+    }
     if (!g.moved) {
       if (!cancelled && flipOnClick) flip(false);
       else settle(target.current, 0, false);
@@ -352,6 +367,7 @@ export default function FlipCard({
         <div
           className="flip-card__face flip-card__face--front"
           aria-hidden={shown}
+          style={{ pointerEvents: shown ? 'none' : 'auto' }}
           {...frontInertProps}
         >
           {front}
@@ -360,6 +376,7 @@ export default function FlipCard({
         <div
           className="flip-card__face flip-card__face--back"
           aria-hidden={!shown}
+          style={{ pointerEvents: shown ? 'auto' : 'none' }}
           {...backInertProps}
         >
           {back}

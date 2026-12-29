@@ -306,15 +306,15 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
 
   return (
     <div ref={rootRef} className={`spotlight-card ${className}`.trim()} style={style} {...rest}>
-      <span ref={lightRef} className="spotlight-card__light" aria-hidden="true" />
-      <span
-        ref={grainRef}
-        className="spotlight-card__grain"
-        style={grain > 0 ? { backgroundImage: NOISE } : undefined}
-        aria-hidden="true"
-      />
+      <span className="spotlight-card__surface" aria-hidden="true">
+        <span ref={lightRef} className="spotlight-card__light" />
+        <span
+          ref={grainRef}
+          className="spotlight-card__grain"
+          style={grain > 0 ? { backgroundImage: NOISE } : undefined}
+        />
+      </span>
       {children}
-      <span className="spotlight-card__border" aria-hidden="true" />
       <span ref={edgeRef} className="spotlight-card__edge" aria-hidden="true" />
     </div>
   );

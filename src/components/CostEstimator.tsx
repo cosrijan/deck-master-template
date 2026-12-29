@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useBrand } from '../lib/brandConfig';
 import { useTheme } from '../lib/themeContext';
 import Stepper, { Step } from './Stepper';
@@ -120,6 +120,34 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
 
   const cardRef = useRef<HTMLDivElement | null>(null);
 
+  const scrollEstimatorCardIntoView = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    window.requestAnimationFrame(() => {
+      const card = cardRef.current;
+      if (!card) return;
+      const headerEl = document.querySelector('header');
+      const measuredHeader = headerEl ? headerEl.getBoundingClientRect().height : 0;
+      const fallbackHeader = window.innerWidth < 1024 ? 96 : 80;
+      const headerHeight = measuredHeader > 0 ? measuredHeader : fallbackHeader;
+      const targetY = Math.max(
+        0,
+        card.getBoundingClientRect().top + window.scrollY - headerHeight - 12
+      );
+      const currentY = window.scrollY;
+
+      if (currentY < targetY || Math.abs(currentY - targetY) <= 24) {
+        return;
+      }
+
+      const prefersReducedMotion =
+        isPreview || (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+      window.scrollTo({
+        top: targetY,
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      });
+    });
+  }, [isPreview]);
+
   useEffect(() => {
     setLeadSubmitted(false);
   }, [materialId]);
@@ -188,6 +216,7 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
     }
     setLeadError('');
     setLeadSubmitted(true);
+    scrollEstimatorCardIntoView();
   };
 
   const tags = [
@@ -252,6 +281,7 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
           onStepChange={(next) => {
             setStep(next);
             if (next < 4) setLeadSubmitted(false);
+            scrollEstimatorCardIntoView();
           }}
           transition={isPreview ? 'none' : 'slide'}
           frame={false}

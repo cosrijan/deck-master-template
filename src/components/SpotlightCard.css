@@ -7,7 +7,8 @@
 
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid var(--spotlight-card-border);
   border-radius: 1rem;
   background-color: var(--spotlight-card-surface);
   box-shadow: var(--spotlight-card-shadow);
@@ -19,19 +20,21 @@ html.dark .spotlight-card {
   --spotlight-card-shadow: none;
 }
 
-.spotlight-card__light,
-.spotlight-card__grain,
-.spotlight-card__border,
-.spotlight-card__edge {
+.spotlight-card__surface {
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  overflow: hidden;
   pointer-events: none;
+  z-index: -1;
 }
 
 .spotlight-card__light,
 .spotlight-card__grain {
-  z-index: -1;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
   opacity: 0;
 }
 
@@ -40,10 +43,16 @@ html.dark .spotlight-card {
   mix-blend-mode: overlay;
 }
 
-.spotlight-card__border,
+/* Aligned over the exact 1px outer border box perimeter without stacking another base border mask */
 .spotlight-card__edge {
-  z-index: 1;
+  position: absolute;
+  inset: -1px;
+  box-sizing: border-box;
   padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
@@ -51,12 +60,4 @@ html.dark .spotlight-card {
   mask:
     linear-gradient(#000 0 0) content-box exclude,
     linear-gradient(#000 0 0);
-}
-
-.spotlight-card__border {
-  background: var(--spotlight-card-border);
-}
-
-.spotlight-card__edge {
-  opacity: 0;
 }

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import type { PortfolioProject } from '../data/siteData';
 import { useTheme } from '../lib/themeContext';
 import FlipCard from './FlipCard';
@@ -16,6 +16,25 @@ interface PortfolioCardProps {
 export const PortfolioCard: React.FC<PortfolioCardProps> = ({ project }) => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
+  const backScrollRef = useRef<HTMLDivElement | null>(null);
+  const resetTimerRef = useRef<number>(0);
+
+  useEffect(
+    () => () => {
+      if (typeof window !== 'undefined') window.clearTimeout(resetTimerRef.current);
+    },
+    []
+  );
+
+  const handleFlipChange = (isFlipped: boolean) => {
+    if (typeof window === 'undefined') return;
+    window.clearTimeout(resetTimerRef.current);
+    if (!isFlipped) {
+      resetTimerRef.current = window.setTimeout(() => {
+        if (backScrollRef.current) backScrollRef.current.scrollTop = 0;
+      }, 220);
+    }
+  };
 
   const frontFace = (
     <div className="relative w-full h-full bg-[#1C1917]">
@@ -45,8 +64,9 @@ export const PortfolioCard: React.FC<PortfolioCardProps> = ({ project }) => {
   );
 
   const backFace = (
-    <div className="w-full h-full p-4 sm:p-5 flex flex-col justify-between text-left">
-      <div className="space-y-2 sm:space-y-3">
+    <div ref={backScrollRef} className="flip-card-scroll">
+      <div className="min-h-full p-4 sm:p-5 flex flex-col justify-between text-left">
+        <div className="space-y-2 sm:space-y-3">
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
             <span
@@ -124,9 +144,10 @@ export const PortfolioCard: React.FC<PortfolioCardProps> = ({ project }) => {
         </ul>
       </div>
 
-      <p className="text-[11px] font-semibold text-[#57534E] dark:text-[#9CA3AF] pt-2 mt-2 border-t border-[#EFECE5] dark:border-[#262C36]">
-        &larr; Click to flip back
-      </p>
+        <p className="text-[11px] font-semibold text-[#57534E] dark:text-[#9CA3AF] pt-2 mt-2 border-t border-[#EFECE5] dark:border-[#262C36]">
+          &larr; Click to flip back
+        </p>
+      </div>
     </div>
   );
 
@@ -134,6 +155,7 @@ export const PortfolioCard: React.FC<PortfolioCardProps> = ({ project }) => {
     <FlipCard
       front={frontFace}
       back={backFace}
+      onFlipChange={handleFlipChange}
       axis="y"
       flipOnClick
       draggable
@@ -152,7 +174,7 @@ export const PortfolioCard: React.FC<PortfolioCardProps> = ({ project }) => {
       shadowColor="#000000"
       shadowOpacity={isDark ? 0.45 : 0.14}
       ariaLabel={`${project.title} — flip card for build specs`}
-      className="min-h-[440px] md:min-h-[380px]"
+      className="min-h-[380px] sm:min-h-[380px]"
     />
   );
 };
