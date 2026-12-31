@@ -4,10 +4,9 @@ import * as React from 'react';
 import './focus-pull-carousel.css';
 
 /*
- * Focus Pull Carousel — a horizontal image strip that racks focus like a
- * camera lens. The picture in the centre is sharp and full size; its
- * neighbours soften, shrink and fade by how far they sit from the middle, and
- * everything changes continuously as you scroll, swipe or drag.
+ * Focus Pull Carousel — a seamless infinite horizontal image strip that racks focus
+ * like a camera lens. Renders 3 copies of slides when n >= 2 and silently normalizes
+ * scrollLeft back into the middle set so swiping, dragging, and stepping loop forever.
  */
 
 export type Slide = {
@@ -39,6 +38,9 @@ export type FocusPullCarouselProps = {
   style?: React.CSSProperties;
   ariaLabel?: string;
 };
+
+const useIsomorphicLayoutEffect =
+  typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
 /** How out of focus a card is, from its offset to the centre in card widths. */
 export function focusOf(d: number, blur: number) {
@@ -83,16 +85,37 @@ export default function FocusPullCarousel({
   ariaLabel = 'Recent backyard builds carousel',
 }: FocusPullCarouselProps) {
   const n = slides.length;
+  const loop = n >= 2;
+  const renderedSlides = React.useMemo(
+    () => (loop ? [...slides, ...slides, ...slides] : slides),
+    [loop, slides]
+  );
+
   const [active, setActive] = React.useState(0);
   const rootRef = React.useRef<HTMLDivElement | null>(null);
   const trackRef = React.useRef<HTMLDivElement | null>(null);
   const barRef = React.useRef<HTMLDivElement | null>(null);
+  const rawActiveRef = React.useRef(loop ? n : 0);
   const activeRef = React.useRef(0);
+  const targetRawRef = React.useRef<number | null>(null);
+  const setWidthRef = React.useRef(0);
+  const settleTimerRef = React.useRef(0);
   const lastTouch = React.useRef(0);
   const blurRef = React.useRef(blur);
   blurRef.current = blur;
   const [dragging, setDragging] = React.useState(false);
   const justDragged = React.useRef(false);
+  const drag = React.useRef<null | { x: number; left: number; moved: boolean }>(null);
+
+  const measureCycle = React.useCallback(() => {
+    const track = trackRef.current;
+    if (!track || !loop) return 0;
+    const cards = track.children as HTMLCollectionOf<HTMLElement>;
+    if (cards.length < 2 * n) return 0;
+    const cycleW = cards[n].offsetLeft - cards[0].offsetLeft;
+    setWidthRef.current = cycleW;
+    return cycleW;
+  }, [loop, n]);
 
   // Rack focus on every scroll frame.
   const paint = React.useCallback(() => {
@@ -101,6 +124,7 @@ export default function FocusPullCarousel({
     if (!track) return;
     const cards = Array.from(track.children) as HTMLElement[];
     if (!cards.length) return;
+    if (loop && !setWidthRef.current) measureCycle();
     const mid = track.scrollLeft + track.clientWidth / 2;
     const centers = cards.map((c) => c.offsetLeft + c.offsetWidth / 2);
     const w = cards[0].offsetWidth || 1;
@@ -114,47 +138,57 @@ export default function FocusPullCarousel({
           : 'none';
       c.style.opacity = f.opacity.toFixed(3);
     });
-    const max = track.scrollWidth - track.clientWidth;
-    barRef.current?.style.setProperty('--fp-p', max > 0 ? (track.scrollLeft / max).toFixed(4) : '0');
-    const near = nearestIndex(centers, mid);
-    if (near !== activeRef.current) {
-      activeRef.current = near;
-      setActive(near);
+    const rawNear = nearestIndex(centers, mid);
+    rawActiveRef.current = rawNear;
+    const logical = loop ? wrap(rawNear, n) : rawNear;
+    const denom = Math.max(1, n - 1);
+    barRef.current?.style.setProperty('--fp-p', (logical / denom).toFixed(4));
+    if (logical !== activeRef.current) {
+      activeRef.current = logical;
+      setActive(logical);
     }
-  }, []);
+  }, [loop, measureCycle, n]);
 
-  React.useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
+  // Seamlessly shift scrollLeft into the middle set [n .. 2n - 1] with zero visual flicker.
+  const normalizeMiddle = React.useCallback(() => {
+    if (typeof window === 'undefined' || !loop || drag.current) return;
     const track = trackRef.current;
-    if (!track) return undefined;
-    let raf = 0;
-    const onScroll = () => {
-      if (!raf) {
-        raf = window.requestAnimationFrame(() => {
-          raf = 0;
-          paint();
-        });
-      }
-    };
-    track.addEventListener('scroll', onScroll, { passive: true });
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onScroll) : null;
-    ro?.observe(track);
+    if (!track) return;
+    const cycleW = setWidthRef.current || measureCycle();
+    if (cycleW <= 0) return;
+
+    const raw = rawActiveRef.current;
+    let delta = 0;
+    let shiftIdx = 0;
+    if (raw < n) {
+      delta = cycleW;
+      shiftIdx = n;
+    } else if (raw >= 2 * n) {
+      delta = -cycleW;
+      shiftIdx = -n;
+    }
+    if (delta === 0) {
+      targetRawRef.current = null;
+      return;
+    }
+
+    const prevSnap = track.style.scrollSnapType;
+    const prevBehavior = track.style.scrollBehavior;
+    track.style.scrollSnapType = 'none';
+    track.style.scrollBehavior = 'auto';
+    track.scrollLeft += delta;
+    rawActiveRef.current += shiftIdx;
+    targetRawRef.current = null;
     paint();
-    return () => {
-      window.cancelAnimationFrame(raf);
-      track.removeEventListener('scroll', onScroll);
-      ro?.disconnect();
-    };
-  }, [paint, n]);
+    void track.offsetWidth;
+    track.style.scrollSnapType = prevSnap;
+    track.style.scrollBehavior = prevBehavior;
+  }, [loop, measureCycle, n, paint]);
 
-  React.useEffect(() => {
-    onChange?.(active);
-  }, [active, onChange]);
-
-  const scrollToIndex = React.useCallback((i: number, smooth = true) => {
+  const scrollToRawIndex = React.useCallback((rawIdx: number, smooth = true) => {
     if (typeof window === 'undefined') return;
     const track = trackRef.current;
-    const card = track?.children[i] as HTMLElement | undefined;
+    const card = track?.children[rawIdx] as HTMLElement | undefined;
     if (!track || !card) return;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     track.scrollTo({
@@ -163,10 +197,106 @@ export default function FocusPullCarousel({
     });
   }, []);
 
-  const step = (dir: number) => {
-    lastTouch.current = typeof performance !== 'undefined' ? performance.now() : 0;
-    scrollToIndex(wrap(activeRef.current + dir, n));
-  };
+  // Center silently on logical slide 0 inside the middle copy (raw index n) on mount
+  useIsomorphicLayoutEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const track = trackRef.current;
+    if (!track || !track.children.length) return undefined;
+    if (loop) {
+      measureCycle();
+      const startIdx = n;
+      const card = track.children[startIdx] as HTMLElement | undefined;
+      if (card) {
+        const prevSnap = track.style.scrollSnapType;
+        const prevBehavior = track.style.scrollBehavior;
+        track.style.scrollSnapType = 'none';
+        track.style.scrollBehavior = 'auto';
+        track.scrollLeft = card.offsetLeft + card.offsetWidth / 2 - track.clientWidth / 2;
+        rawActiveRef.current = startIdx;
+        paint();
+        void track.offsetWidth;
+        track.style.scrollSnapType = prevSnap;
+        track.style.scrollBehavior = prevBehavior;
+      }
+    } else {
+      paint();
+    }
+    return undefined;
+  }, [loop, measureCycle, n, paint]);
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const track = trackRef.current;
+    if (!track) return undefined;
+    let raf = 0;
+    const onScroll = () => {
+      window.clearTimeout(settleTimerRef.current);
+      if (!raf) {
+        raf = window.requestAnimationFrame(() => {
+          raf = 0;
+          paint();
+        });
+      }
+      settleTimerRef.current = window.setTimeout(() => {
+        normalizeMiddle();
+      }, 140);
+    };
+    const onResize = () => {
+      measureCycle();
+      paint();
+    };
+    track.addEventListener('scroll', onScroll, { passive: true });
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
+    ro?.observe(track);
+    paint();
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(settleTimerRef.current);
+      track.removeEventListener('scroll', onScroll);
+      ro?.disconnect();
+    };
+  }, [measureCycle, normalizeMiddle, paint, n]);
+
+  React.useEffect(() => {
+    onChange?.(active);
+  }, [active, onChange]);
+
+  const step = React.useCallback(
+    (dir: number) => {
+      lastTouch.current = typeof performance !== 'undefined' ? performance.now() : 0;
+      if (!loop) {
+        scrollToRawIndex(wrap(activeRef.current + dir, n));
+        return;
+      }
+
+      const track = trackRef.current;
+      const cycleW = setWidthRef.current || measureCycle();
+      let base = targetRawRef.current ?? rawActiveRef.current;
+      let nextRaw = base + dir;
+
+      // If rapid clicking nears the outer edges of the 3-copy track, re-center before scrolling
+      if (track && cycleW > 0 && (nextRaw < 1 || nextRaw >= 3 * n - 1)) {
+        const shiftIdx = nextRaw < 1 ? n : -n;
+        const delta = nextRaw < 1 ? cycleW : -cycleW;
+        const prevSnap = track.style.scrollSnapType;
+        const prevBehavior = track.style.scrollBehavior;
+        track.style.scrollSnapType = 'none';
+        track.style.scrollBehavior = 'auto';
+        track.scrollLeft += delta;
+        rawActiveRef.current += shiftIdx;
+        base += shiftIdx;
+        nextRaw = base + dir;
+        paint();
+        void track.offsetWidth;
+        track.style.scrollSnapType = prevSnap;
+        track.style.scrollBehavior = prevBehavior;
+      }
+
+      targetRawRef.current = nextRaw;
+      scrollToRawIndex(nextRaw, true);
+    },
+    [loop, measureCycle, n, paint, scrollToRawIndex]
+  );
 
   // Autoplay: waits for a quiet moment, and only while on screen.
   React.useEffect(() => {
@@ -182,18 +312,18 @@ export default function FocusPullCarousel({
     if (root && io) io.observe(root);
     const t = window.setInterval(() => {
       if (!seen || document.hidden || performance.now() - lastTouch.current < autoplay) return;
-      scrollToIndex(wrap(activeRef.current + 1, n));
+      step(1);
     }, autoplay);
     return () => {
       window.clearInterval(t);
       io?.disconnect();
     };
-  }, [autoplay, n, scrollToIndex]);
+  }, [autoplay, n, step]);
 
   // Mouse drag; touch and trackpads scroll natively.
-  const drag = React.useRef<null | { x: number; left: number; moved: boolean }>(null);
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
     lastTouch.current = typeof performance !== 'undefined' ? performance.now() : 0;
+    targetRawRef.current = null;
     if (e.pointerType !== 'mouse' || e.button !== 0 || !trackRef.current) return;
     drag.current = { x: e.clientX, left: trackRef.current.scrollLeft, moved: false };
   };
@@ -210,7 +340,21 @@ export default function FocusPullCarousel({
         // Ignore unsupported pointer capture
       }
     }
-    if (d.moved) trackRef.current.scrollLeft = d.left - dx;
+    if (d.moved) {
+      const track = trackRef.current;
+      let nextLeft = d.left - dx;
+      const cycleW = setWidthRef.current || measureCycle();
+      if (loop && cycleW > 0) {
+        if (nextLeft < cycleW * 0.45) {
+          d.left += cycleW;
+          nextLeft += cycleW;
+        } else if (nextLeft > cycleW * 1.55) {
+          d.left -= cycleW;
+          nextLeft -= cycleW;
+        }
+      }
+      track.scrollLeft = nextLeft;
+    }
   };
   const onUp = () => {
     const d = drag.current;
@@ -222,16 +366,17 @@ export default function FocusPullCarousel({
         justDragged.current = false;
       }, 0);
       setDragging(false);
-      scrollToIndex(activeRef.current);
+      scrollToRawIndex(rawActiveRef.current, true);
     }
   };
-  const onClickCard = (i: number) => (e: React.MouseEvent) => {
+  const onClickCard = (rawIdx: number) => (e: React.MouseEvent) => {
     if (justDragged.current) {
       e.preventDefault();
       return;
     }
     lastTouch.current = typeof performance !== 'undefined' ? performance.now() : 0;
-    scrollToIndex(i);
+    targetRawRef.current = rawIdx;
+    scrollToRawIndex(rawIdx, true);
   };
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowRight') step(1);
@@ -277,30 +422,36 @@ export default function FocusPullCarousel({
         onPointerUp={onUp}
         onPointerCancel={onUp}
         onWheel={() => {
+          targetRawRef.current = null;
           lastTouch.current = typeof performance !== 'undefined' ? performance.now() : 0;
         }}
       >
-        {slides.map((sl, i) => (
-          <button
-            key={sl.image + '-' + i}
-            type="button"
-            className="fp-card"
-            tabIndex={-1}
-            aria-label={'Show ' + (sl.title || 'slide ' + (i + 1))}
-            aria-current={i === active ? 'true' : undefined}
-            onClick={onClickCard(i)}
-          >
-            <img
-              src={sl.image}
-              alt={sl.alt || sl.title || ''}
-              width={sl.width}
-              height={sl.height}
-              loading="lazy"
-              decoding="async"
-              draggable={false}
-            />
-          </button>
-        ))}
+        {renderedSlides.map((sl, rawIdx) => {
+          const logicalIdx = loop ? wrap(rawIdx, n) : rawIdx;
+          const isMiddleCopy = loop ? rawIdx >= n && rawIdx < 2 * n : true;
+          return (
+            <button
+              key={`${sl.image}-${rawIdx}`}
+              type="button"
+              className="fp-card"
+              tabIndex={-1}
+              aria-hidden={!isMiddleCopy || undefined}
+              aria-label={'Show ' + (sl.title || 'slide ' + (logicalIdx + 1))}
+              aria-current={logicalIdx === active && isMiddleCopy ? 'true' : undefined}
+              onClick={onClickCard(rawIdx)}
+            >
+              <img
+                src={sl.image}
+                alt={isMiddleCopy ? sl.alt || sl.title || '' : ''}
+                width={sl.width}
+                height={sl.height}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+              />
+            </button>
+          );
+        })}
       </div>
       <div className="fp-meta">
         <div className="fp-cap" key={active} aria-hidden="true">
@@ -318,7 +469,13 @@ export default function FocusPullCarousel({
             onClick={() => step(-1)}
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M10 3 5 8l5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              <path
+                d="M10 3 5 8l5 5"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
           </button>
           <button
@@ -328,7 +485,13 @@ export default function FocusPullCarousel({
             onClick={() => step(1)}
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="m6 3 5 5-5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              <path
+                d="m6 3 5 5-5 5"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
           </button>
         </div>

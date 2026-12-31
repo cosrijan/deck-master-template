@@ -180,6 +180,7 @@
   background: var(--fp-ink);
   transform-origin: left;
   transform: scaleX(var(--fp-p, 0));
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   border-radius: inherit;
 }
 

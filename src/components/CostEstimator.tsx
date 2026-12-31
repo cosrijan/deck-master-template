@@ -536,8 +536,8 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
             </div>
           </Step>
 
-          {/* STEP 3: COMPARE STYLES */}
-          <Step title="Compare Styles">
+          {/* STEP 3: STYLES */}
+          <Step title="Styles">
             <div className="space-y-4 pt-1">
               <div>
                 <h3 className="text-base sm:text-lg font-bold text-[#1C1917] dark:text-[#F5F5F4]">

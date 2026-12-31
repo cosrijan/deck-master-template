@@ -32,6 +32,8 @@ export interface PortfolioProject {
   image: string;
   width: number;
   height: number;
+  masonryWidth: number;
+  masonryHeight: number;
   alt: string;
 }
 
@@ -188,6 +190,8 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     image: '/images/two-level-composite-deck.webp',
     width: 1040,
     height: 780,
+    masonryWidth: 400,
+    masonryHeight: 300,
     alt: 'Two-level multi-tone composite deck with black railings and cedar pergola',
   },
   {
@@ -209,6 +213,8 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     image: '/images/cedar-wood-deck.webp',
     width: 800,
     height: 600,
+    masonryWidth: 400,
+    masonryHeight: 500,
     alt: 'Freshly stained Western Red Cedar deck with wide steps and built-in bench seating',
   },
   {
@@ -230,6 +236,8 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     image: '/images/covered-patio-pergola.webp',
     width: 800,
     height: 600,
+    masonryWidth: 400,
+    masonryHeight: 400,
     alt: 'Custom heavy-timber cedar pergola over a stone and concrete backyard patio',
   },
   {
@@ -251,6 +259,8 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     image: '/images/elevated-deck-stairs.webp',
     width: 800,
     height: 600,
+    masonryWidth: 500,
+    masonryHeight: 400,
     alt: 'Elevated second-story composite deck with black railings and wide stairs',
   },
   {
@@ -272,6 +282,8 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     image: '/images/deck-resurfacing-detail.webp',
     width: 800,
     height: 600,
+    masonryWidth: 400,
+    masonryHeight: 500,
     alt: 'Close-up of mitered composite deck boards with hidden fasteners and LED step light',
   },
   {
@@ -293,6 +305,8 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     image: '/images/backyard-patio-living.webp',
     width: 720,
     height: 540,
+    masonryWidth: 400,
+    masonryHeight: 300,
     alt: 'Ground-level wrap-around wood deck connecting cleanly to a suburban home',
   },
 ];

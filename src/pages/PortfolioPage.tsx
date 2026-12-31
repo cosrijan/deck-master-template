@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import React, { useEffect, useState } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { useBrand, usePageTitle } from '../lib/brandConfig';
 import {
   PORTFOLIO_CATEGORIES,
@@ -7,27 +7,9 @@ import {
   type PortfolioCategory,
 } from '../data/siteData';
 import { PortfolioCard } from '../components/PortfolioCard';
+import { Masonry } from '../components/Masonry';
 import { PreservedLink } from '../components/PreservedLink';
 import { CalculatorIcon, PhoneIcon } from '../components/Icons';
-
-const SLIDE_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
-
-const filterGridVariants = {
-  enter: (d: number) => ({
-    x: d * 36,
-    opacity: 0,
-  }),
-  center: {
-    x: 0,
-    opacity: 1,
-    transition: { duration: 0.22, ease: SLIDE_EASE },
-  },
-  exit: (d: number) => ({
-    x: d * -28,
-    opacity: 0,
-    transition: { duration: 0.16, ease: SLIDE_EASE },
-  }),
-};
 
 export const PortfolioPage: React.FC = () => {
   const { shortName, city, phone, telHref, isPreview } = useBrand();
@@ -37,17 +19,16 @@ export const PortfolioPage: React.FC = () => {
   const disableMotion = isPreview || Boolean(prefersReduced);
 
   const [activeCategory, setActiveCategory] = useState<PortfolioCategory>('All');
-  const [dir, setDir] = useState<number>(1);
-  const prevIdxRef = useRef<number>(0);
+  const [isDesktopGrid, setIsDesktopGrid] = useState<boolean>(true);
 
-  const handleSelectCategory = (category: PortfolioCategory) => {
-    if (category === activeCategory) return;
-    const nextIdx = PORTFOLIO_CATEGORIES.indexOf(category);
-    const nextDir = nextIdx >= prevIdxRef.current ? 1 : -1;
-    prevIdxRef.current = nextIdx;
-    setDir(nextDir);
-    setActiveCategory(category);
-  };
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const mq = window.matchMedia('(min-width: 768px)');
+    const sync = () => setIsDesktopGrid(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   const filteredProjects =
     activeCategory === 'All'
@@ -77,7 +58,7 @@ export const PortfolioPage: React.FC = () => {
         <div
           role="tablist"
           aria-label="Filter projects by category"
-          className="flex flex-wrap gap-2 mb-8"
+          className="flex flex-wrap gap-2 mb-7"
         >
           {PORTFOLIO_CATEGORIES.map((category) => {
             const isSelected = activeCategory === category;
@@ -87,7 +68,7 @@ export const PortfolioPage: React.FC = () => {
                 role="tab"
                 type="button"
                 aria-selected={isSelected}
-                onClick={() => handleSelectCategory(category)}
+                onClick={() => setActiveCategory(category)}
                 className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition-colors ${
                   isSelected
                     ? 'border-transparent shadow-sm'
@@ -108,31 +89,23 @@ export const PortfolioPage: React.FC = () => {
           })}
         </div>
 
-        {/* Responsive 2-Column Portfolio FlipCard Grid with Direction-Aware Filter Slides */}
-        <div className="overflow-x-clip py-4 px-3 -mx-3 mb-8">
-          {disableMotion ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-              {filteredProjects.map((project) => (
-                <PortfolioCard key={`${activeCategory}-${project.id}`} project={project} />
-              ))}
-            </div>
-          ) : (
-            <AnimatePresence mode="wait" custom={dir} initial={false}>
-              <motion.div
-                key={activeCategory}
-                custom={dir}
-                variants={filterGridVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8"
-              >
-                {filteredProjects.map((project) => (
-                  <PortfolioCard key={`${activeCategory}-${project.id}`} project={project} />
-                ))}
-              </motion.div>
-            </AnimatePresence>
-          )}
+        {/* Masonry + FlipCard Showcase (3-col desktop >= 768px, 2-col mobile < 768px) */}
+        <div className="mb-12">
+          <Masonry
+            items={filteredProjects}
+            columns={isDesktopGrid ? 3 : 2}
+            gap={isDesktopGrid ? 18 : 12}
+            radius={16}
+            animateFrom={disableMotion ? 'none' : 'bottom'}
+            blurToFocus={!disableMotion}
+            revealOnScroll={!disableMotion}
+            stagger={0.045}
+            duration={0.52}
+            bounce={0.14}
+            renderItem={(project) => (
+              <PortfolioCard project={project} resetKey={activeCategory} />
+            )}
+          />
         </div>
 
         {/* Bottom CTA */}

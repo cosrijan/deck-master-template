@@ -83,7 +83,7 @@ export default function FlipCard({
   shadowColor = '#000000',
   shadowOpacity = 0.4,
   disabled = false,
-  ariaLabel = 'Flip card',
+  ariaLabel,
   className = '',
 }: FlipCardProps) {
   const reduce = useReducedMotion();
@@ -325,7 +325,7 @@ export default function FlipCard({
       role="button"
       tabIndex={disabled ? -1 : 0}
       aria-pressed={shown}
-      aria-label={ariaLabel}
+      aria-label={ariaLabel || undefined}
       aria-disabled={disabled || undefined}
       className={`flip-card${className ? ` ${className}` : ''}`}
       data-axis={axis}
