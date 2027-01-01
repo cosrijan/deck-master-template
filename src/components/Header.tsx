@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useBrand } from '../lib/brandConfig';
 import { useTheme } from '../lib/themeContext';
@@ -32,6 +32,18 @@ export const Header: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
+
+  const [isMobileScrolled, setIsMobileScrolled] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const syncScroll = () => {
+      setIsMobileScrolled(window.scrollY > 24);
+    };
+    syncScroll();
+    window.addEventListener('scroll', syncScroll, { passive: true });
+    return () => window.removeEventListener('scroll', syncScroll);
+  }, [location.pathname]);
 
   const currentPath = normalizePath(location.pathname);
   const activeRouteValue = NAV_ITEMS.find((item) => item.to === currentPath)?.to ?? '/';
@@ -136,6 +148,7 @@ export const Header: React.FC = () => {
           onSelectRoute={handleSegmentChange}
           brandSlot={brandMark}
           theme={theme}
+          scrolled={isMobileScrolled}
           disableMotion={isPreview}
           rightActionsSlot={
             <>

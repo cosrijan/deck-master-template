@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowUpRightIcon,
@@ -40,6 +40,8 @@ export interface MasonryProps<T extends MasonryTileItem> {
   lightbox?: boolean;
   draggable?: boolean;
   disableMotion?: boolean;
+  openId?: string | null;
+  onOpenIdChange?: (id: string | null) => void;
   onItemClick?: (item: T, index: number, event: React.MouseEvent<HTMLElement>) => void;
   renderLightboxDetails?: (item: T, info: { index: number; total: number }) => React.ReactNode;
   className?: string;
@@ -116,11 +118,255 @@ const layoutOf = <T extends MasonryTileItem>(
       }
     }
     const w = grid.size * span + gap * (span - 1);
-    const h = Math.max(1, Math.round(grid.size * aspectOf(item) * span + (span > 1 ? gap * (span - 1) : 0)));
+    const h = Math.max(
+      1,
+      Math.round(grid.size * aspectOf(item) * span + (span > 1 ? gap * (span - 1) : 0))
+    );
     for (let k = column; k < column + span; k++) heights[k] = top + h + gap;
     return { item, id: item.id, x: Math.round(column * (grid.size + gap)), y: Math.round(top), w, h };
   });
   return { tiles, height: Math.max(0, Math.max(...heights) - gap) };
+};
+
+const MODAL_SB_INSET_Y = 8;
+const MODAL_SB_MIN_THUMB = 36;
+const MODAL_SB_IDLE_MS = 1000;
+
+interface ScopedScrollbarProps {
+  scrollRef: React.RefObject<HTMLDivElement | null>;
+  contentKey: string;
+}
+
+/**
+ * Container-scoped auto-hiding scrollbar matching CustomScrollbar.tsx behavior.
+ */
+const ScopedScrollbar: React.FC<ScopedScrollbarProps> = ({ scrollRef, contentKey }) => {
+  const [hasOverflow, setHasOverflow] = useState(false);
+  const [isScrolling, setIsScrolling] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const thumbRef = useRef<HTMLDivElement | null>(null);
+  const rafRef = useRef<number>(0);
+  const idleTimerRef = useRef<number>(0);
+  const dragRef = useRef<{
+    startY: number;
+    startThumbY: number;
+  } | null>(null);
+  const metricsRef = useRef({
+    maxScroll: 0,
+    trackH: 0,
+    thumbH: MODAL_SB_MIN_THUMB,
+  });
+
+  const sync = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const clientH = el.clientHeight;
+    const scrollH = el.scrollHeight;
+    const maxScroll = Math.max(0, scrollH - clientH);
+    const trackH = Math.max(0, clientH - MODAL_SB_INSET_Y * 2);
+
+    const overflow = maxScroll > 2 && trackH > MODAL_SB_MIN_THUMB;
+    setHasOverflow(overflow);
+
+    if (!overflow) {
+      metricsRef.current = { maxScroll: 0, trackH, thumbH: MODAL_SB_MIN_THUMB };
+      return;
+    }
+
+    const rawThumbH = (clientH / scrollH) * trackH;
+    const thumbH = Math.max(MODAL_SB_MIN_THUMB, Math.min(trackH, Math.round(rawThumbH)));
+    metricsRef.current = { maxScroll, trackH, thumbH };
+
+    const thumb = thumbRef.current;
+    if (thumb && !dragRef.current) {
+      const scrollableTrack = Math.max(0, trackH - thumbH);
+      const y = maxScroll > 0 ? (el.scrollTop / maxScroll) * scrollableTrack : 0;
+      thumb.style.height = `${thumbH}px`;
+      thumb.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+    }
+  }, [scrollRef]);
+
+  const scheduleSync = useCallback(() => {
+    if (typeof window === 'undefined' || rafRef.current) return;
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = 0;
+      sync();
+    });
+  }, [sync]);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || typeof window === 'undefined') return undefined;
+
+    sync();
+
+    const onScroll = () => {
+      scheduleSync();
+      setIsScrolling(true);
+      window.clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = window.setTimeout(() => {
+        setIsScrolling(false);
+      }, MODAL_SB_IDLE_MS);
+    };
+
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => scheduleSync())
+        : null;
+    ro?.observe(el);
+    if (el.firstElementChild) ro?.observe(el.firstElementChild);
+
+    el.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', scheduleSync, { passive: true });
+
+    return () => {
+      el.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', scheduleSync);
+      ro?.disconnect();
+      if (rafRef.current) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
+      window.clearTimeout(idleTimerRef.current);
+    };
+  }, [scrollRef, sync, scheduleSync]);
+
+  // Re-sync cleanly when stepping between projects
+  useEffect(() => {
+    setIsScrolling(false);
+    if (typeof window === 'undefined') return undefined;
+    const raf = window.requestAnimationFrame(() => {
+      sync();
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [contentKey, sync]);
+
+  const finishDrag = useCallback(() => {
+    const el = scrollRef.current;
+    if (el) delete el.dataset.scrollbarDragging;
+    dragRef.current = null;
+    setIsDragging(false);
+  }, [scrollRef]);
+
+  useEffect(() => {
+    if (!isDragging || typeof window === 'undefined') return undefined;
+
+    const el = scrollRef.current;
+    const prevSelect = document.documentElement.style.userSelect;
+    document.documentElement.style.userSelect = 'none';
+    if (el) el.dataset.scrollbarDragging = 'true';
+
+    const onPointerMove = (e: PointerEvent) => {
+      const drag = dragRef.current;
+      const targetEl = scrollRef.current;
+      if (!drag || !targetEl) return;
+      const { maxScroll, trackH, thumbH } = metricsRef.current;
+      const scrollableTrack = Math.max(1, trackH - thumbH);
+      const deltaY = e.clientY - drag.startY;
+      const thumbY = Math.max(0, Math.min(scrollableTrack, drag.startThumbY + deltaY));
+      const nextTop = maxScroll > 0 ? (thumbY / scrollableTrack) * maxScroll : 0;
+
+      if (thumbRef.current) {
+        thumbRef.current.style.transform = `translate3d(0, ${thumbY.toFixed(2)}px, 0)`;
+      }
+      targetEl.scrollTo({
+        top: nextTop,
+        left: targetEl.scrollLeft,
+        behavior: 'instant' as ScrollBehavior,
+      });
+    };
+
+    const stopDrag = () => {
+      finishDrag();
+      sync();
+    };
+
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', stopDrag);
+    window.addEventListener('pointercancel', stopDrag);
+
+    return () => {
+      document.documentElement.style.userSelect = prevSelect;
+      if (el) delete el.dataset.scrollbarDragging;
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', stopDrag);
+      window.removeEventListener('pointercancel', stopDrag);
+    };
+  }, [isDragging, finishDrag, scrollRef, sync]);
+
+  const isVisible = hasOverflow && (isScrolling || isHovered || isDragging);
+
+  const handleThumbPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = scrollRef.current;
+    if (e.button !== 0 || !hasOverflow || !el) return;
+    e.stopPropagation();
+    e.preventDefault();
+    el.dataset.scrollbarDragging = 'true';
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore synthetic capture environments
+    }
+    const { maxScroll, trackH, thumbH } = metricsRef.current;
+    const scrollableTrack = Math.max(0, trackH - thumbH);
+    const startThumbY = maxScroll > 0 ? (el.scrollTop / maxScroll) * scrollableTrack : 0;
+    dragRef.current = { startY: e.clientY, startThumbY };
+    setIsDragging(true);
+  };
+
+  const handleTrackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = scrollRef.current;
+    if (e.button !== 0 || !hasOverflow || !el || e.target === thumbRef.current) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const { maxScroll, trackH, thumbH } = metricsRef.current;
+    const scrollableTrack = Math.max(1, trackH - thumbH);
+    const clickOffset = e.clientY - rect.top - MODAL_SB_INSET_Y - thumbH / 2;
+    const ratio = Math.max(0, Math.min(1, clickOffset / scrollableTrack));
+    const reduce =
+      typeof window !== 'undefined' &&
+      (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+    el.scrollTo({
+      top: ratio * maxScroll,
+      behavior: reduce ? 'auto' : 'smooth',
+    });
+  };
+
+  return (
+    <div
+      aria-hidden="true"
+      data-modal-scrollbar="true"
+      data-visible={isVisible ? '1' : '0'}
+      data-hovered={isHovered ? '1' : '0'}
+      data-scrolling={isScrolling ? '1' : '0'}
+      data-dragging={isDragging ? '1' : '0'}
+      onPointerEnter={(e) => {
+        if (e.pointerType === 'mouse' && hasOverflow) setIsHovered(true);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === 'mouse') setIsHovered(false);
+      }}
+      onPointerDown={handleTrackPointerDown}
+      className="masonry-lightbox__sb-hit absolute top-0 right-0 bottom-0 z-10 w-[16px] select-none"
+      style={{
+        opacity: isVisible ? 1 : 0,
+        pointerEvents: hasOverflow ? undefined : 'none',
+      }}
+    >
+      <div className="masonry-lightbox__sb-rail" />
+      <div
+        ref={thumbRef}
+        data-modal-scrollbar-thumb="true"
+        onPointerDown={handleThumbPointerDown}
+        onLostPointerCapture={() => {
+          finishDrag();
+          sync();
+        }}
+        className="masonry-lightbox__sb-thumb"
+      />
+    </div>
+  );
 };
 
 export function Masonry<T extends MasonryTileItem>({
@@ -141,6 +387,8 @@ export function Masonry<T extends MasonryTileItem>({
   lightbox = true,
   draggable = false,
   disableMotion = false,
+  openId: controlledOpenId,
+  onOpenIdChange,
   onItemClick,
   renderLightboxDetails,
   className = '',
@@ -165,8 +413,18 @@ export function Masonry<T extends MasonryTileItem>({
   const [ghosts, setGhosts] = useState<
     Array<{ id: string; item: T; x: number; y: number; s: number; w: number; h: number }>
   >([]);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [internalOpenId, setInternalOpenId] = useState<string | null>(null);
   const [closing, setClosing] = useState(false);
+
+  const isControlledOpen = controlledOpenId !== undefined;
+  const openId = isControlledOpen ? controlledOpenId : internalOpenId;
+  const setOpenId = useCallback(
+    (next: string | null) => {
+      if (!isControlledOpen) setInternalOpenId(next);
+      onOpenIdChange?.(next);
+    },
+    [isControlledOpen, onOpenIdChange]
+  );
 
   const settingsRef = useRef({
     gap: Math.max(0, gap),
@@ -575,13 +833,12 @@ export function Masonry<T extends MasonryTileItem>({
   const openIndex = openId ? items.findIndex((item) => item.id === openId) : -1;
   const openItem = openIndex >= 0 ? items[openIndex] : null;
 
-  // Close lightbox if current filtered list no longer includes openItem
   useEffect(() => {
     if (openId && openIndex < 0) {
       setOpenId(null);
       setClosing(false);
     }
-  }, [openId, openIndex]);
+  }, [openId, openIndex, setOpenId]);
 
   const closeBox = () => {
     if (!openId || closing) return;
@@ -655,7 +912,7 @@ export function Masonry<T extends MasonryTileItem>({
     );
   }, [openItem?.id]);
 
-  // Body scroll lock & focus management
+  // Body scroll lock & focus management (restores desktop or mobile trigger)
   if (openId) lastOpenedRef.current = openId;
   const isOpen = Boolean(openItem);
   useEffect(() => {
@@ -667,13 +924,21 @@ export function Masonry<T extends MasonryTileItem>({
     return () => {
       document.documentElement.style.overflow = previousOverflow;
       const lastId = lastOpenedRef.current;
-      if (lastId) {
-        map.get(lastId)?.querySelector<HTMLElement>('[data-card]')?.focus({ preventScroll: true });
+      if (!lastId) return;
+      const desktopBtn = map.get(lastId)?.querySelector<HTMLElement>('[data-card]');
+      if (desktopBtn && desktopBtn.getClientRects().length > 0) {
+        desktopBtn.focus({ preventScroll: true });
+        return;
+      }
+      const mobileBtn = document.querySelector<HTMLElement>(
+        `[data-portfolio-trigger="${lastId}"]`
+      );
+      if (mobileBtn && mobileBtn.getClientRects().length > 0) {
+        mobileBtn.focus({ preventScroll: true });
       }
     };
   }, [isOpen]);
 
-  // Keyboard shortcuts while lightbox open
   useEffect(() => {
     if (!isOpen || typeof window === 'undefined') return undefined;
     const onKey = (event: KeyboardEvent) => {
@@ -746,184 +1011,195 @@ export function Masonry<T extends MasonryTileItem>({
     );
   };
 
-  // SSR / initial pre-measurement CSS Grid fallback
+  const modalPortal =
+    openItem &&
+    typeof document !== 'undefined' &&
+    createPortal(
+      <div
+        className="masonry-lightbox"
+        role="dialog"
+        aria-modal="true"
+        aria-label={openItem.title || openItem.alt || 'Project details'}
+      >
+        <div
+          ref={backdropRef}
+          className="masonry-lightbox__backdrop"
+          onClick={closeBox}
+          aria-hidden="true"
+        />
+        <div
+          ref={dialogRef}
+          className="masonry-lightbox__dialog w-full max-w-3xl max-h-[90svh] rounded-2xl overflow-hidden flex flex-col bg-white border border-[#E5E0D8] text-[#1C1917] dark:bg-[#161B22] dark:border-[#262C36] dark:text-[#F5F5F4]"
+        >
+          {/* Top Media Section */}
+          <div className="relative shrink-0 bg-black/40">
+            <img
+              src={openItem.image}
+              width={openItem.width ?? openItem.masonryWidth}
+              height={openItem.height ?? openItem.masonryHeight}
+              alt={openItem.alt ?? openItem.title ?? ''}
+              draggable={false}
+              decoding="async"
+              className="block w-full max-h-[46svh] sm:max-h-[54svh] object-cover select-none"
+            />
+
+            <button
+              type="button"
+              data-box-close=""
+              className="masonry-lightbox__control absolute top-3 right-3"
+              aria-label="Close project details"
+              onClick={closeBox}
+            >
+              <CloseIcon className="w-5 h-5" />
+            </button>
+
+            {items.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  className="masonry-lightbox__control absolute top-1/2 -translate-y-1/2 left-3"
+                  aria-label="Previous project"
+                  onClick={() => stepBox(-1)}
+                >
+                  <ChevronLeftIcon className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  className="masonry-lightbox__control absolute top-1/2 -translate-y-1/2 right-3"
+                  aria-label="Next project"
+                  onClick={() => stepBox(1)}
+                >
+                  <ChevronRightIcon className="w-5 h-5" />
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* Bottom Independently Scrollable Details + Auto-Hiding Brand Scrollbar */}
+          <div className="relative flex-1 min-h-0 flex flex-col">
+            <div
+              ref={scrollRef}
+              className="masonry-lightbox__details flex-1 min-h-0 overflow-y-auto overscroll-y-contain p-5 sm:p-6"
+            >
+              {renderLightboxDetails ? (
+                renderLightboxDetails(openItem, {
+                  index: openIndex,
+                  total: items.length,
+                })
+              ) : (
+                <div>
+                  <div className="flex items-center justify-between gap-3 mb-2">
+                    {openItem.metaLine && (
+                      <p
+                        className="text-xs sm:text-sm font-semibold"
+                        style={{ color: 'var(--brand-accent-ink)' }}
+                      >
+                        {openItem.metaLine}
+                      </p>
+                    )}
+                    <span className="text-xs font-medium tabular-nums text-[#78716C] dark:text-[#9CA3AF] shrink-0">
+                      {openIndex + 1} / {items.length}
+                    </span>
+                  </div>
+                  {openItem.title && (
+                    <h2 className="text-xl sm:text-2xl font-extrabold text-[#1C1917] dark:text-[#F5F5F4] leading-snug">
+                      {openItem.title}
+                    </h2>
+                  )}
+                  {openItem.description && (
+                    <p className="mt-2.5 text-sm sm:text-[15px] text-[#57534E] dark:text-[#B8BDC7] leading-relaxed">
+                      {openItem.description}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+            <ScopedScrollbar scrollRef={scrollRef} contentKey={openItem.id} />
+          </div>
+        </div>
+      </div>,
+      document.body
+    );
+
+  // SSR / initial pre-measurement CSS Columns fallback
   if (!layout) {
     return (
+      <>
+        <div
+          ref={rootRef}
+          className={[ssrFallbackClassName, className].filter(Boolean).join(' ')}
+          style={{ '--masonry-radius': `${Math.max(0, radius)}px`, ...style } as React.CSSProperties}
+          data-hover={mode}
+          data-instant={disableMotion ? '' : undefined}
+          role="list"
+        >
+          {items.map((item, index) => (
+            <div
+              key={item.id}
+              role="listitem"
+              data-id={item.id}
+              className="mb-4 break-inside-avoid"
+              style={{
+                aspectRatio: `${item.masonryWidth ?? item.width ?? 4} / ${item.masonryHeight ?? item.height ?? 3}`,
+              }}
+            >
+              {renderTileCard(item, index)}
+            </div>
+          ))}
+        </div>
+        {modalPortal}
+      </>
+    );
+  }
+
+  return (
+    <>
       <div
         ref={rootRef}
-        className={[ssrFallbackClassName, className].filter(Boolean).join(' ')}
+        className={['masonry', className].filter(Boolean).join(' ')}
         style={{ '--masonry-radius': `${Math.max(0, radius)}px`, ...style } as React.CSSProperties}
         data-hover={mode}
         data-instant={disableMotion ? '' : undefined}
         role="list"
       >
-        {items.map((item, index) => (
+        {layout.tiles.map((tile, index) => (
           <div
-            key={item.id}
-            role="listitem"
-            data-id={item.id}
-            className="mb-3 md:mb-4 break-inside-avoid"
-            style={{
-              aspectRatio: `${item.masonryWidth ?? item.width ?? 4} / ${item.masonryHeight ?? item.height ?? 3}`,
+            key={tile.id}
+            ref={(node) => {
+              if (node) nodes.current.set(tile.id, node);
+              else nodes.current.delete(tile.id);
             }}
+            className="masonry__item"
+            style={{ width: tile.w, height: tile.h }}
+            data-id={tile.id}
+            role="listitem"
           >
-            {renderTileCard(item, index)}
+            {renderTileCard(tile.item, index)}
+          </div>
+        ))}
+        {ghosts.map((ghost) => (
+          <div
+            key={`ghost-${ghost.id}`}
+            ref={(node) => {
+              if (node) ghostsRef.current.set(ghost.id, node);
+              else ghostsRef.current.delete(ghost.id);
+            }}
+            className="masonry__ghost"
+            style={{
+              width: ghost.w,
+              height: ghost.h,
+              transform: `translate3d(${ghost.x}px, ${ghost.y}px, 0) scale(${ghost.s})`,
+            }}
+            aria-hidden="true"
+          >
+            <div className="masonry__ghost-card">
+              <img className="masonry__ghost-img" src={ghost.item.image} alt="" draggable={false} />
+            </div>
           </div>
         ))}
       </div>
-    );
-  }
-
-  return (
-    <div
-      ref={rootRef}
-      className={['masonry', className].filter(Boolean).join(' ')}
-      style={{ '--masonry-radius': `${Math.max(0, radius)}px`, ...style } as React.CSSProperties}
-      data-hover={mode}
-      data-instant={disableMotion ? '' : undefined}
-      role="list"
-    >
-      {layout.tiles.map((tile, index) => (
-        <div
-          key={tile.id}
-          ref={(node) => {
-            if (node) nodes.current.set(tile.id, node);
-            else nodes.current.delete(tile.id);
-          }}
-          className="masonry__item"
-          style={{ width: tile.w, height: tile.h }}
-          data-id={tile.id}
-          role="listitem"
-        >
-          {renderTileCard(tile.item, index)}
-        </div>
-      ))}
-      {ghosts.map((ghost) => (
-        <div
-          key={`ghost-${ghost.id}`}
-          ref={(node) => {
-            if (node) ghostsRef.current.set(ghost.id, node);
-            else ghostsRef.current.delete(ghost.id);
-          }}
-          className="masonry__ghost"
-          style={{
-            width: ghost.w,
-            height: ghost.h,
-            transform: `translate3d(${ghost.x}px, ${ghost.y}px, 0) scale(${ghost.s})`,
-          }}
-          aria-hidden="true"
-        >
-          <div className="masonry__ghost-card">
-            <img className="masonry__ghost-img" src={ghost.item.image} alt="" draggable={false} />
-          </div>
-        </div>
-      ))}
-      {openItem &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div
-            className="masonry-lightbox"
-            role="dialog"
-            aria-modal="true"
-            aria-label={openItem.title || openItem.alt || 'Project details'}
-          >
-            <div
-              ref={backdropRef}
-              className="masonry-lightbox__backdrop"
-              onClick={closeBox}
-              aria-hidden="true"
-            />
-            <div
-              ref={dialogRef}
-              className="masonry-lightbox__dialog w-full max-w-3xl max-h-[90svh] rounded-2xl overflow-hidden flex flex-col bg-white border border-[#E5E0D8] text-[#1C1917] dark:bg-[#161B22] dark:border-[#262C36] dark:text-[#F5F5F4]"
-            >
-              {/* Top Media Section */}
-              <div className="relative shrink-0 bg-black/40">
-                <img
-                  src={openItem.image}
-                  width={openItem.width ?? openItem.masonryWidth}
-                  height={openItem.height ?? openItem.masonryHeight}
-                  alt={openItem.alt ?? openItem.title ?? ''}
-                  draggable={false}
-                  decoding="async"
-                  className="block w-full max-h-[48svh] sm:max-h-[54svh] object-cover select-none"
-                />
-
-                <button
-                  type="button"
-                  data-box-close=""
-                  className="masonry-lightbox__control absolute top-3 right-3"
-                  aria-label="Close project details"
-                  onClick={closeBox}
-                >
-                  <CloseIcon className="w-5 h-5" />
-                </button>
-
-                {items.length > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      className="masonry-lightbox__control absolute top-1/2 -translate-y-1/2 left-3"
-                      aria-label="Previous project"
-                      onClick={() => stepBox(-1)}
-                    >
-                      <ChevronLeftIcon className="w-5 h-5" />
-                    </button>
-                    <button
-                      type="button"
-                      className="masonry-lightbox__control absolute top-1/2 -translate-y-1/2 right-3"
-                      aria-label="Next project"
-                      onClick={() => stepBox(1)}
-                    >
-                      <ChevronRightIcon className="w-5 h-5" />
-                    </button>
-                  </>
-                )}
-              </div>
-
-              {/* Bottom Independently Scrollable Project Details */}
-              <div
-                ref={scrollRef}
-                className="masonry-lightbox__scroll flex-1 min-h-0 overflow-y-auto overscroll-y-contain p-5 sm:p-6"
-              >
-                {renderLightboxDetails ? (
-                  renderLightboxDetails(openItem, {
-                    index: openIndex,
-                    total: items.length,
-                  })
-                ) : (
-                  <div>
-                    <div className="flex items-center justify-between gap-3 mb-2">
-                      {openItem.metaLine && (
-                        <p
-                          className="text-xs sm:text-sm font-semibold"
-                          style={{ color: 'var(--brand-accent-ink)' }}
-                        >
-                          {openItem.metaLine}
-                        </p>
-                      )}
-                      <span className="text-xs font-medium tabular-nums text-[#78716C] dark:text-[#9CA3AF] shrink-0">
-                        {openIndex + 1} / {items.length}
-                      </span>
-                    </div>
-                    {openItem.title && (
-                      <h2 className="text-xl sm:text-2xl font-extrabold text-[#1C1917] dark:text-[#F5F5F4] leading-snug">
-                        {openItem.title}
-                      </h2>
-                    )}
-                    {openItem.description && (
-                      <p className="mt-2.5 text-sm sm:text-[15px] text-[#57534E] dark:text-[#B8BDC7] leading-relaxed">
-                        {openItem.description}
-                      </p>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
-    </div>
+      {modalPortal}
+    </>
   );
 }
 

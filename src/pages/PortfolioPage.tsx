@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { useBrand, usePageTitle } from '../lib/brandConfig';
 import {
@@ -10,8 +10,6 @@ import {
 import { Masonry } from '../components/Masonry';
 import { PreservedLink } from '../components/PreservedLink';
 import { CalculatorIcon, CheckIcon, PhoneIcon } from '../components/Icons';
-
-const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 type PortfolioMasonryItem = PortfolioProject & {
   metaLine: string;
@@ -25,16 +23,7 @@ export const PortfolioPage: React.FC = () => {
   const disableMotion = isPreview || Boolean(prefersReduced);
 
   const [activeCategory, setActiveCategory] = useState<PortfolioCategory>('All');
-  const [isDesktopGrid, setIsDesktopGrid] = useState<boolean>(true);
-
-  useIsoLayoutEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
-    const mq = window.matchMedia('(min-width: 768px)');
-    const sync = () => setIsDesktopGrid(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
 
   const filteredItems = useMemo<PortfolioMasonryItem[]>(() => {
     const base =
@@ -102,110 +91,155 @@ export const PortfolioPage: React.FC = () => {
           })}
         </div>
 
-        {/* Pure Masonry Grid with Hover Captions & Scrollable Lightbox */}
+        {/* Portfolio Showcase — SSR-safe CSS breakpoint split */}
         <div className="mb-12">
-          <Masonry
-            items={filteredItems}
-            columns={isDesktopGrid ? 3 : 2}
-            gap={isDesktopGrid ? 16 : 12}
-            radius={14}
-            animateFrom={disableMotion ? 'none' : 'bottom'}
-            blurToFocus={!disableMotion}
-            revealOnScroll={!disableMotion}
-            disableMotion={disableMotion}
-            stagger={0.045}
-            duration={0.52}
-            bounce={0.14}
-            hoverEffect="zoom"
-            captions="hover"
-            focusOnHover={false}
-            lightbox
-            draggable={false}
-            renderLightboxDetails={(project, { index, total }) => (
-              <div className="space-y-4">
-                <div>
-                  <div className="flex items-center justify-between gap-3 mb-2">
-                    <p
-                      className="text-xs sm:text-sm font-semibold"
-                      style={{ color: 'var(--brand-accent-ink)' }}
-                    >
+          {/* Mobile (< 768px): 2-column uniform 4:3 image grid with text underneath */}
+          <div
+            className="grid md:hidden grid-cols-2 gap-3.5"
+            role="list"
+            aria-label="Project builds grid"
+          >
+            {filteredItems.map((project) => (
+              <div key={project.id} role="listitem" className="min-w-0">
+                <button
+                  type="button"
+                  data-portfolio-trigger={project.id}
+                  onClick={() => setActiveProjectId(project.id)}
+                  className="group w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-accent-ink)] focus-visible:ring-offset-2 rounded-xl"
+                >
+                  <div className="aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#E5DFD5] dark:bg-[#161B22]">
+                    <img
+                      src={project.image}
+                      width={project.width}
+                      height={project.height}
+                      alt={project.alt}
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="mt-2 px-0.5 text-left">
+                    <h2 className="truncate text-[13px] font-semibold leading-snug text-[#1C1917] dark:text-[#F5F5F4]">
+                      {project.title}
+                    </h2>
+                    <p className="truncate text-[11px] leading-snug text-[#57534E] dark:text-[#9CA3AF]">
                       {project.metaLine}
                     </p>
-                    <span className="text-xs font-semibold tabular-nums text-[#78716C] dark:text-[#9CA3AF] shrink-0">
-                      {index + 1} / {total}
-                    </span>
                   </div>
-
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-[#1C1917] dark:text-[#F5F5F4] leading-snug">
-                    {project.title}
-                  </h2>
-
-                  <p className="mt-2.5 text-sm sm:text-[15px] text-[#57534E] dark:text-[#B8BDC7] leading-relaxed">
-                    {project.description}
-                  </p>
-                </div>
-
-                {/* 2x2 Spec Grid */}
-                <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#FAF8F5] border border-[#E5DFD5] dark:bg-[#0E1116]/80 dark:border-[#262C36] p-3.5 text-xs sm:text-sm">
-                  <div className="min-w-0">
-                    <span className="block text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-[#78716C] dark:text-[#9CA3AF]">
-                      Material
-                    </span>
-                    <span className="block mt-0.5 font-bold text-[#1C1917] dark:text-[#F5F5F4]">
-                      {project.material}
-                    </span>
-                  </div>
-                  <div className="min-w-0">
-                    <span className="block text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-[#78716C] dark:text-[#9CA3AF]">
-                      Area
-                    </span>
-                    <span className="block mt-0.5 font-bold text-[#1C1917] dark:text-[#F5F5F4]">
-                      {project.sqft}
-                    </span>
-                  </div>
-                  <div className="min-w-0">
-                    <span className="block text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-[#78716C] dark:text-[#9CA3AF]">
-                      Timeline
-                    </span>
-                    <span className="block mt-0.5 font-bold text-[#1C1917] dark:text-[#F5F5F4]">
-                      {project.timeline}
-                    </span>
-                  </div>
-                  <div className="min-w-0">
-                    <span className="block text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-[#78716C] dark:text-[#9CA3AF]">
-                      Warranty
-                    </span>
-                    <span className="block mt-0.5 font-bold text-[#1C1917] dark:text-[#F5F5F4]">
-                      {project.warranty}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Build Highlights */}
-                <div>
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#78716C] dark:text-[#9CA3AF] mb-2">
-                    Build Highlights
-                  </h3>
-                  <ul className="space-y-2">
-                    {project.highlights.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-start gap-2 text-xs sm:text-sm text-[#292524] dark:text-[#E5E7EB] leading-snug"
-                      >
-                        <span
-                          style={{ color: 'var(--brand-accent-ink)' }}
-                          className="mt-0.5 shrink-0"
-                        >
-                          <CheckIcon className="w-4 h-4" />
-                        </span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                </button>
               </div>
-            )}
-          />
+            ))}
+          </div>
+
+          {/* Desktop (>= 768px): 3-column React Bits Masonry with hover-only captions + shared lightbox */}
+          <div className="hidden md:block">
+            <Masonry
+              items={filteredItems}
+              columns={3}
+              gap={16}
+              radius={14}
+              ssrFallbackClassName="columns-3 gap-4 -mb-4"
+              animateFrom={disableMotion ? 'none' : 'bottom'}
+              blurToFocus={!disableMotion}
+              revealOnScroll={!disableMotion}
+              disableMotion={disableMotion}
+              stagger={0.045}
+              duration={0.52}
+              bounce={0.14}
+              hoverEffect="zoom"
+              captions="hover"
+              focusOnHover={false}
+              lightbox
+              draggable={false}
+              openId={activeProjectId}
+              onOpenIdChange={setActiveProjectId}
+              renderLightboxDetails={(project, { index, total }) => (
+                <div className="space-y-4">
+                  <div>
+                    <div className="flex items-center justify-between gap-3 mb-2">
+                      <p
+                        className="text-xs sm:text-sm font-semibold"
+                        style={{ color: 'var(--brand-accent-ink)' }}
+                      >
+                        {project.metaLine}
+                      </p>
+                      <span className="text-xs font-semibold tabular-nums text-[#78716C] dark:text-[#9CA3AF] shrink-0">
+                        {index + 1} / {total}
+                      </span>
+                    </div>
+
+                    <h2 className="text-xl sm:text-2xl font-extrabold text-[#1C1917] dark:text-[#F5F5F4] leading-snug">
+                      {project.title}
+                    </h2>
+
+                    <p className="mt-2.5 text-sm sm:text-[15px] text-[#57534E] dark:text-[#B8BDC7] leading-relaxed">
+                      {project.description}
+                    </p>
+                  </div>
+
+                  {/* 2x2 Spec Grid */}
+                  <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#FAF8F5] border border-[#E5DFD5] dark:bg-[#0E1116]/80 dark:border-[#262C36] p-3.5 text-xs sm:text-sm">
+                    <div className="min-w-0">
+                      <span className="block text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-[#78716C] dark:text-[#9CA3AF]">
+                        Material
+                      </span>
+                      <span className="block mt-0.5 font-bold text-[#1C1917] dark:text-[#F5F5F4]">
+                        {project.material}
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="block text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-[#78716C] dark:text-[#9CA3AF]">
+                        Area
+                      </span>
+                      <span className="block mt-0.5 font-bold text-[#1C1917] dark:text-[#F5F5F4]">
+                        {project.sqft}
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="block text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-[#78716C] dark:text-[#9CA3AF]">
+                        Timeline
+                      </span>
+                      <span className="block mt-0.5 font-bold text-[#1C1917] dark:text-[#F5F5F4]">
+                        {project.timeline}
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="block text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-[#78716C] dark:text-[#9CA3AF]">
+                        Warranty
+                      </span>
+                      <span className="block mt-0.5 font-bold text-[#1C1917] dark:text-[#F5F5F4]">
+                        {project.warranty}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Build Highlights */}
+                  <div>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#78716C] dark:text-[#9CA3AF] mb-2">
+                      Build Highlights
+                    </h3>
+                    <ul className="space-y-2">
+                      {project.highlights.map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-start gap-2 text-xs sm:text-sm text-[#292524] dark:text-[#E5E7EB] leading-snug"
+                        >
+                          <span
+                            style={{ color: 'var(--brand-accent-ink)' }}
+                            className="mt-0.5 shrink-0"
+                          >
+                            <CheckIcon className="w-4 h-4" />
+                          </span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
+            />
+          </div>
         </div>
 
         {/* Bottom CTA */}

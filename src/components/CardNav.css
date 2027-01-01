@@ -17,6 +17,18 @@
   overflow: hidden;
   background-color: var(--cn-panel);
   border-bottom: 1px solid var(--cn-border);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    backdrop-filter 200ms ease,
+    -webkit-backdrop-filter 200ms ease;
+}
+
+.card-nav[data-scrolled]:not([data-open]) .card-nav__panel {
+  background-color: var(--cn-panel-scrolled);
+  border-bottom-color: var(--cn-border-scrolled);
+  backdrop-filter: blur(12px) saturate(1.5);
+  -webkit-backdrop-filter: blur(12px) saturate(1.5);
 }
 
 .card-nav[data-open] .card-nav__panel {

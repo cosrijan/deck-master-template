@@ -13,6 +13,7 @@ export interface CardNavProps {
   brandSlot: React.ReactNode;
   rightActionsSlot?: React.ReactNode;
   theme?: 'dark' | 'light';
+  scrolled?: boolean;
   disableMotion?: boolean;
   stagger?: number;
   bounce?: number;
@@ -25,15 +26,19 @@ const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayout
 const THEMES: Record<'dark' | 'light', Record<string, string>> = {
   dark: {
     '--cn-panel': '#0E1116',
+    '--cn-panel-scrolled': 'rgba(14, 17, 22, 0.72)',
     '--cn-tile': '#161B22',
     '--cn-border': '#262C36',
+    '--cn-border-scrolled': 'rgba(255, 255, 255, 0.1)',
     '--cn-btn-border': '#2B323D',
     '--cn-text': '#F5F5F4',
   },
   light: {
     '--cn-panel': '#F7F5F0',
+    '--cn-panel-scrolled': 'rgba(247, 245, 240, 0.78)',
     '--cn-tile': '#FFFFFF',
     '--cn-border': '#E5E0D8',
+    '--cn-border-scrolled': 'rgba(28, 25, 23, 0.1)',
     '--cn-btn-border': '#D6CEC2',
     '--cn-text': '#1C1917',
   },
@@ -49,6 +54,7 @@ export const CardNav: React.FC<CardNavProps> = ({
   brandSlot,
   rightActionsSlot,
   theme = 'dark',
+  scrolled = false,
   disableMotion = false,
   stagger = 0.08,
   bounce = 0.16,
@@ -218,6 +224,7 @@ export const CardNav: React.FC<CardNavProps> = ({
       ref={rootRef}
       className="card-nav"
       data-open={open ? '' : undefined}
+      data-scrolled={scrolled && !open ? '' : undefined}
       data-shown={shown || open ? '' : undefined}
       style={vars}
     >

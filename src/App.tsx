@@ -6,6 +6,7 @@ import { ThemeProvider } from './lib/themeContext';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { CustomScrollbar } from './components/CustomScrollbar';
+import { MobileStickyBar } from './components/MobileStickyBar';
 import { HomePage } from './pages/HomePage';
 import { ServicesPage } from './pages/ServicesPage';
 import { PortfolioPage } from './pages/PortfolioPage';
@@ -128,6 +129,7 @@ const AppShell: React.FC = () => {
         </main>
         <Footer />
       </div>
+      <MobileStickyBar />
       <CustomScrollbar />
     </>
   );

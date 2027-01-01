@@ -4,12 +4,16 @@ import { PreservedLink } from './PreservedLink';
 import { BrandLogoIcon, PhoneIcon, MapPinIcon } from './Icons';
 
 export const Footer: React.FC = () => {
-  const { company, shortName, city, phone, telHref } = useBrand();
+  const { company, shortName, city, phone, telHref, isPreview } = useBrand();
   const year = 2026;
 
   return (
     <footer className="bg-[#EFECE5] border-t border-[#DFD8CC] text-[#292524] dark:bg-[#12161D] dark:border-[#262C36] dark:text-[#E5E7EB] transition-colors duration-200">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+      <div
+        className={`max-w-6xl mx-auto px-4 sm:px-6 pt-12 ${
+          isPreview ? 'pb-12' : 'pb-24 lg:pb-12'
+        }`}
+      >
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Brand Column */}
           <div>
