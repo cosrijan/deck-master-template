@@ -133,9 +133,9 @@ export function Masonry<T extends MasonryTileItem>({
   gap = 16,
   radius = 14,
   animateFrom = 'bottom',
-  stagger = 0.05,
-  duration = 0.55,
-  bounce = 0.14,
+  stagger = 0.025,
+  duration = 0.38,
+  bounce = 0.13,
   blurToFocus = true,
   revealOnScroll = true,
   hoverEffect = 'zoom',
@@ -529,7 +529,7 @@ export function Masonry<T extends MasonryTileItem>({
           { transform: to, opacity: 0 },
         ],
         {
-          duration: reduced() ? 1 : 280,
+          duration: reduced() ? 1 : 190,
           easing: 'cubic-bezier(0.4, 0, 1, 1)',
           fill: 'forwards',
         }

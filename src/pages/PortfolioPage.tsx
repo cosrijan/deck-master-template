@@ -198,9 +198,9 @@ export const PortfolioPage: React.FC = () => {
               blurToFocus={!disableMotion}
               revealOnScroll={!disableMotion}
               disableMotion={disableMotion}
-              stagger={0.045}
-              duration={0.52}
-              bounce={0.14}
+              stagger={0.025}
+              duration={0.38}
+              bounce={0.13}
               hoverEffect="zoom"
               captions="hover"
               focusOnHover={false}

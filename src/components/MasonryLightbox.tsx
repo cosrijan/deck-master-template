@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from './Icons';
 
 export interface LightboxItem {
@@ -25,10 +26,45 @@ export interface MasonryLightboxProps<T extends LightboxItem> {
 }
 
 const EASE = 'cubic-bezier(0.2, 0.9, 0.2, 1)';
+const SLIDE_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const MODAL_SB_INSET_Y = 8;
 const MODAL_SB_MIN_THUMB = 36;
 const MODAL_SB_IDLE_MS = 1000;
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+const photoSlideVariants = {
+  enter: (dir: number) => ({
+    x: dir * 56,
+    opacity: 0,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+    transition: { duration: 0.22, ease: SLIDE_EASE },
+  },
+  exit: (dir: number) => ({
+    x: dir * -56,
+    opacity: 0,
+    transition: { duration: 0.14, ease: SLIDE_EASE },
+  }),
+};
+
+const detailsSlideVariants = {
+  enter: (dir: number) => ({
+    x: dir * 40,
+    opacity: 0,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+    transition: { duration: 0.22, ease: SLIDE_EASE },
+  },
+  exit: (dir: number) => ({
+    x: dir * -40,
+    opacity: 0,
+    transition: { duration: 0.14, ease: SLIDE_EASE },
+  }),
+};
 
 interface ScopedScrollbarProps {
   scrollRef: React.RefObject<HTMLDivElement | null>;
@@ -131,7 +167,7 @@ const ScopedScrollbar: React.FC<ScopedScrollbarProps> = ({ scrollRef, contentKey
     };
   }, [scrollRef, sync, scheduleSync]);
 
-  // Re-sync cleanly when stepping between projects
+  // Re-sync cleanly when stepping between projects or after slide settle
   useEffect(() => {
     setIsScrolling(false);
     if (typeof window === 'undefined') return undefined;
@@ -275,22 +311,27 @@ export default function MasonryLightbox<T extends LightboxItem>({
   getTriggerNode,
   renderDetails,
 }: MasonryLightboxProps<T>) {
+  const prefersReduced = useReducedMotion();
+  const skipMotion = disableMotion || Boolean(prefersReduced);
+
   const [closing, setClosing] = useState(false);
+  const [stepDirection, setStepDirection] = useState<1 | -1>(1);
+  const [measureTick, setMeasureTick] = useState(0);
+
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const backdropRef = useRef<HTMLDivElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const closeTokenRef = useRef(0);
   const modalOpenedRef = useRef(false);
   const lastOpenedRef = useRef<string>(openId);
+  const currentIdRef = useRef<string>(openId);
 
   const openIndex = items.findIndex((item) => item.id === openId);
   const openItem = openIndex >= 0 ? items[openIndex] : null;
-  if (openItem) lastOpenedRef.current = openItem.id;
-
-  const isReduced = () =>
-    disableMotion ||
-    (typeof window !== 'undefined' &&
-      (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false));
+  if (openItem) {
+    lastOpenedRef.current = openItem.id;
+    currentIdRef.current = openItem.id;
+  }
 
   useEffect(() => {
     if (!openItem) {
@@ -306,7 +347,7 @@ export default function MasonryLightbox<T extends LightboxItem>({
     const backdrop = backdropRef.current;
     setClosing(true);
 
-    if (!dialog || isReduced() || typeof dialog.animate !== 'function') {
+    if (!dialog || skipMotion || typeof dialog.animate !== 'function') {
       onSelectId(null);
       setClosing(false);
       return;
@@ -335,18 +376,22 @@ export default function MasonryLightbox<T extends LightboxItem>({
         onSelectId(null);
         setClosing(false);
       });
-  }, [closing, onSelectId, disableMotion]);
+  }, [closing, onSelectId, skipMotion]);
 
   const stepBox = useCallback(
     (direction: -1 | 1) => {
-      if (!openItem || closing || items.length < 2) return;
-      const next = items[(openIndex + direction + items.length) % items.length];
+      if (closing || items.length < 2) return;
+      const curIdx = items.findIndex((item) => item.id === currentIdRef.current);
+      if (curIdx < 0) return;
+      setStepDirection(direction);
+      const next = items[(curIdx + direction + items.length) % items.length];
+      currentIdRef.current = next.id;
       onSelectId(next.id);
     },
-    [closing, items, onSelectId, openIndex, openItem]
+    [closing, items, onSelectId]
   );
 
-  // Entrance & scrollTop reset on slide switch
+  // Modal entrance (first open only) & scrollTop reset on slide switch
   useIsoLayoutEffect(() => {
     if (typeof window === 'undefined' || !openItem) return;
     if (scrollRef.current) {
@@ -356,7 +401,7 @@ export default function MasonryLightbox<T extends LightboxItem>({
     modalOpenedRef.current = true;
     const dialog = dialogRef.current;
     const backdrop = backdropRef.current;
-    if (!dialog || isReduced() || typeof dialog.animate !== 'function') return;
+    if (!dialog || skipMotion || typeof dialog.animate !== 'function') return;
 
     backdrop?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease' });
     dialog.animate(
@@ -364,7 +409,7 @@ export default function MasonryLightbox<T extends LightboxItem>({
         { opacity: 0, transform: 'scale(0.96) translate3d(0, 10px, 0)' },
         { opacity: 1, transform: 'scale(1) translate3d(0, 0, 0)' },
       ],
-      { duration: 260, easing: EASE }
+      { duration: 240, easing: EASE }
     );
   }, [openItem?.id]);
 
@@ -405,6 +450,39 @@ export default function MasonryLightbox<T extends LightboxItem>({
 
   if (!openItem || typeof document === 'undefined') return null;
 
+  const detailsNode = renderDetails ? (
+    renderDetails(openItem, {
+      index: openIndex,
+      total: items.length,
+    })
+  ) : (
+    <div>
+      <div className="flex items-center justify-between gap-3 mb-2">
+        {openItem.metaLine && (
+          <p
+            className="text-xs sm:text-sm font-semibold"
+            style={{ color: 'var(--brand-accent-ink)' }}
+          >
+            {openItem.metaLine}
+          </p>
+        )}
+        <span className="text-xs font-medium tabular-nums text-[#78716C] dark:text-[#9CA3AF] shrink-0">
+          {openIndex + 1} / {items.length}
+        </span>
+      </div>
+      {openItem.title && (
+        <h2 className="text-xl sm:text-2xl font-extrabold text-[#1C1917] dark:text-[#F5F5F4] leading-snug">
+          {openItem.title}
+        </h2>
+      )}
+      {openItem.description && (
+        <p className="mt-2.5 text-sm sm:text-[15px] text-[#57534E] dark:text-[#B8BDC7] leading-relaxed">
+          {openItem.description}
+        </p>
+      )}
+    </div>
+  );
+
   return createPortal(
     <div
       className="masonry-lightbox"
@@ -422,23 +500,45 @@ export default function MasonryLightbox<T extends LightboxItem>({
         ref={dialogRef}
         className="masonry-lightbox__dialog w-full max-w-3xl max-h-[90svh] rounded-2xl overflow-hidden flex flex-col bg-white border border-[#E5E0D8] text-[#1C1917] dark:bg-[#161B22] dark:border-[#262C36] dark:text-[#F5F5F4]"
       >
-        {/* Top Media Section */}
-        <div className="relative shrink-0 bg-black/40">
-          <img
-            src={openItem.image}
-            width={openItem.width ?? openItem.masonryWidth}
-            height={openItem.height ?? openItem.masonryHeight}
-            alt={openItem.alt ?? openItem.title ?? ''}
-            loading="lazy"
-            decoding="async"
-            draggable={false}
-            className="block w-full max-h-[46svh] sm:max-h-[54svh] object-cover select-none"
-          />
+        {/* Top Media Stage — Stationary Outer Container & Buttons, Sliding Photo */}
+        <div className="relative shrink-0 overflow-hidden bg-black/40 aspect-[4/3] max-h-[46svh] sm:max-h-[54svh] w-full">
+          {skipMotion ? (
+            <img
+              key={openItem.id}
+              src={openItem.image}
+              width={openItem.width ?? openItem.masonryWidth}
+              height={openItem.height ?? openItem.masonryHeight}
+              alt={openItem.alt ?? openItem.title ?? ''}
+              loading="eager"
+              decoding="async"
+              draggable={false}
+              className="block w-full h-full object-cover select-none"
+            />
+          ) : (
+            <AnimatePresence mode="wait" initial={false} custom={stepDirection}>
+              <motion.img
+                key={openItem.id}
+                src={openItem.image}
+                width={openItem.width ?? openItem.masonryWidth}
+                height={openItem.height ?? openItem.masonryHeight}
+                alt={openItem.alt ?? openItem.title ?? ''}
+                loading="eager"
+                decoding="async"
+                draggable={false}
+                custom={stepDirection}
+                variants={photoSlideVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                className="block w-full h-full object-cover select-none"
+              />
+            </AnimatePresence>
+          )}
 
           <button
             type="button"
             data-box-close=""
-            className="masonry-lightbox__control absolute top-3 right-3"
+            className="masonry-lightbox__control absolute z-10 top-3 right-3"
             aria-label="Close project details"
             onClick={closeBox}
           >
@@ -449,7 +549,7 @@ export default function MasonryLightbox<T extends LightboxItem>({
             <>
               <button
                 type="button"
-                className="masonry-lightbox__control absolute top-1/2 -translate-y-1/2 left-3"
+                className="masonry-lightbox__control absolute z-10 top-1/2 -translate-y-1/2 left-3"
                 aria-label="Previous project"
                 onClick={() => stepBox(-1)}
               >
@@ -457,7 +557,7 @@ export default function MasonryLightbox<T extends LightboxItem>({
               </button>
               <button
                 type="button"
-                className="masonry-lightbox__control absolute top-1/2 -translate-y-1/2 right-3"
+                className="masonry-lightbox__control absolute z-10 top-1/2 -translate-y-1/2 right-3"
                 aria-label="Next project"
                 onClick={() => stepBox(1)}
               >
@@ -471,42 +571,32 @@ export default function MasonryLightbox<T extends LightboxItem>({
         <div className="relative flex-1 min-h-0 flex flex-col">
           <div
             ref={scrollRef}
-            className="masonry-lightbox__details flex-1 min-h-0 overflow-y-auto overscroll-y-contain p-5 sm:p-6"
+            className="masonry-lightbox__details flex-1 min-h-0 overflow-x-hidden overflow-y-auto overscroll-y-contain p-5 sm:p-6"
           >
-            {renderDetails ? (
-              renderDetails(openItem, {
-                index: openIndex,
-                total: items.length,
-              })
+            {skipMotion ? (
+              <div key={openItem.id}>{detailsNode}</div>
             ) : (
-              <div>
-                <div className="flex items-center justify-between gap-3 mb-2">
-                  {openItem.metaLine && (
-                    <p
-                      className="text-xs sm:text-sm font-semibold"
-                      style={{ color: 'var(--brand-accent-ink)' }}
-                    >
-                      {openItem.metaLine}
-                    </p>
-                  )}
-                  <span className="text-xs font-medium tabular-nums text-[#78716C] dark:text-[#9CA3AF] shrink-0">
-                    {openIndex + 1} / {items.length}
-                  </span>
-                </div>
-                {openItem.title && (
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-[#1C1917] dark:text-[#F5F5F4] leading-snug">
-                    {openItem.title}
-                  </h2>
-                )}
-                {openItem.description && (
-                  <p className="mt-2.5 text-sm sm:text-[15px] text-[#57534E] dark:text-[#B8BDC7] leading-relaxed">
-                    {openItem.description}
-                  </p>
-                )}
-              </div>
+              <AnimatePresence mode="wait" initial={false} custom={stepDirection}>
+                <motion.div
+                  key={openItem.id}
+                  custom={stepDirection}
+                  variants={detailsSlideVariants}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  onAnimationComplete={(def) => {
+                    if (def === 'center') {
+                      if (scrollRef.current) scrollRef.current.scrollTop = 0;
+                      setMeasureTick((t) => t + 1);
+                    }
+                  }}
+                >
+                  {detailsNode}
+                </motion.div>
+              </AnimatePresence>
             )}
           </div>
-          <ScopedScrollbar scrollRef={scrollRef} contentKey={openItem.id} />
+          <ScopedScrollbar scrollRef={scrollRef} contentKey={`${openItem.id}-${measureTick}`} />
         </div>
       </div>
     </div>,
