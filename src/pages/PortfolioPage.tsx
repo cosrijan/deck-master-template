@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { useReducedMotion } from 'motion/react';
+import React, { useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useBrand, usePageTitle } from '../lib/brandConfig';
 import {
   PORTFOLIO_CATEGORIES,
@@ -15,6 +15,25 @@ type PortfolioMasonryItem = PortfolioProject & {
   metaLine: string;
 };
 
+const FILTER_SLIDE_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+const mobileFilterVariants = {
+  enter: (dir: number) => ({
+    x: dir * 44,
+    opacity: 0,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+    transition: { duration: 0.24, ease: FILTER_SLIDE_EASE },
+  },
+  exit: (dir: number) => ({
+    x: dir * -44,
+    opacity: 0,
+    transition: { duration: 0.16, ease: FILTER_SLIDE_EASE },
+  }),
+};
+
 export const PortfolioPage: React.FC = () => {
   const { shortName, city, phone, telHref, isPreview } = useBrand();
   usePageTitle('Portfolio');
@@ -24,6 +43,15 @@ export const PortfolioPage: React.FC = () => {
 
   const [activeCategory, setActiveCategory] = useState<PortfolioCategory>('All');
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+
+  const categoryIdx = Math.max(0, PORTFOLIO_CATEGORIES.indexOf(activeCategory));
+  const lastCatIdxRef = useRef<number>(categoryIdx);
+  const catDirRef = useRef<number>(1);
+  if (categoryIdx !== lastCatIdxRef.current) {
+    catDirRef.current = categoryIdx >= lastCatIdxRef.current ? 1 : -1;
+    lastCatIdxRef.current = categoryIdx;
+  }
+  const filterDirection = catDirRef.current;
 
   const filteredItems = useMemo<PortfolioMasonryItem[]>(() => {
     const base =
@@ -36,6 +64,42 @@ export const PortfolioPage: React.FC = () => {
       metaLine: `${city} · ${project.sqft} · ${project.category}`,
     }));
   }, [activeCategory, city]);
+
+  const mobileGridContent = (
+    <>
+      {filteredItems.map((project) => (
+        <div key={project.id} role="listitem" className="min-w-0">
+          <button
+            type="button"
+            data-portfolio-trigger={project.id}
+            onClick={() => setActiveProjectId(project.id)}
+            className="group w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-accent-ink)] focus-visible:ring-offset-2 rounded-xl"
+          >
+            <div className="aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#E5DFD5] dark:bg-[#161B22]">
+              <img
+                src={project.image}
+                width={project.width}
+                height={project.height}
+                alt={project.alt}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div className="mt-2 px-0.5 text-left">
+              <h2 className="truncate text-[13px] font-semibold leading-snug text-[#1C1917] dark:text-[#F5F5F4]">
+                {project.title}
+              </h2>
+              <p className="truncate text-[11px] leading-snug text-[#57534E] dark:text-[#9CA3AF]">
+                {project.metaLine}
+              </p>
+            </div>
+          </button>
+        </div>
+      ))}
+    </>
+  );
 
   return (
     <div className="py-8 sm:py-12">
@@ -93,46 +157,36 @@ export const PortfolioPage: React.FC = () => {
 
         {/* Portfolio Showcase — SSR-safe CSS breakpoint split */}
         <div className="mb-12">
-          {/* Mobile (< 768px): 2-column uniform 4:3 image grid with text underneath */}
-          <div
-            className="grid md:hidden grid-cols-2 gap-3.5"
-            role="list"
-            aria-label="Project builds grid"
-          >
-            {filteredItems.map((project) => (
-              <div key={project.id} role="listitem" className="min-w-0">
-                <button
-                  type="button"
-                  data-portfolio-trigger={project.id}
-                  onClick={() => setActiveProjectId(project.id)}
-                  className="group w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-accent-ink)] focus-visible:ring-offset-2 rounded-xl"
-                >
-                  <div className="aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#E5DFD5] dark:bg-[#161B22]">
-                    <img
-                      src={project.image}
-                      width={project.width}
-                      height={project.height}
-                      alt={project.alt}
-                      loading="lazy"
-                      decoding="async"
-                      draggable={false}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="mt-2 px-0.5 text-left">
-                    <h2 className="truncate text-[13px] font-semibold leading-snug text-[#1C1917] dark:text-[#F5F5F4]">
-                      {project.title}
-                    </h2>
-                    <p className="truncate text-[11px] leading-snug text-[#57534E] dark:text-[#9CA3AF]">
-                      {project.metaLine}
-                    </p>
-                  </div>
-                </button>
+          {/* Mobile (< 768px): 2-column uniform 4:3 image grid with direction-aware horizontal slide */}
+          <div className="md:hidden overflow-x-clip">
+            {disableMotion ? (
+              <div
+                className="grid grid-cols-2 gap-3.5"
+                role="list"
+                aria-label="Project builds grid"
+              >
+                {mobileGridContent}
               </div>
-            ))}
+            ) : (
+              <AnimatePresence mode="wait" initial={false} custom={filterDirection}>
+                <motion.div
+                  key={activeCategory}
+                  custom={filterDirection}
+                  variants={mobileFilterVariants}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  className="grid grid-cols-2 gap-3.5"
+                  role="list"
+                  aria-label="Project builds grid"
+                >
+                  {mobileGridContent}
+                </motion.div>
+              </AnimatePresence>
+            )}
           </div>
 
-          {/* Desktop (>= 768px): 3-column React Bits Masonry with hover-only captions + shared lightbox */}
+          {/* Desktop (>= 768px): 3-column React Bits Masonry with hover-only captions + lazy lightbox */}
           <div className="hidden md:block">
             <Masonry
               items={filteredItems}

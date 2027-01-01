@@ -214,7 +214,11 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 5) SERVICES OVERVIEW GRID (4 clickable SpotlightCards) */}
-      <section aria-labelledby="services-overview-heading" className="py-12 sm:py-16">
+      <section
+        aria-labelledby="services-overview-heading"
+        className="py-12 sm:py-16"
+        style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 520px' }}
+      >
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="max-w-2xl mb-8">
             <p
@@ -268,6 +272,7 @@ export const HomePage: React.FC = () => {
       <section
         aria-labelledby="process-heading"
         className="py-12 sm:py-16 bg-white border-y border-[#E5DFD5] dark:bg-[#12161D] dark:border-[#262C36]"
+        style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 420px' }}
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="max-w-2xl mb-8">
@@ -310,7 +315,11 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 7) HOMEOWNER REVIEWS */}
-      <section aria-labelledby="reviews-heading" className="py-12 sm:py-16">
+      <section
+        aria-labelledby="reviews-heading"
+        className="py-12 sm:py-16"
+        style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 440px' }}
+      >
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="max-w-2xl mb-8">
             <p

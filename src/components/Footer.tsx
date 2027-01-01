@@ -43,34 +43,34 @@ export const Footer: React.FC = () => {
             <h2 className="text-xs font-bold uppercase tracking-wider text-[#57534E] dark:text-[#9CA3AF] mb-3">
               Navigation
             </h2>
-            <ul className="space-y-2 text-sm font-medium">
+            <ul className="space-y-0.5 text-sm font-medium">
               <li>
-                <PreservedLink to="/" className="hover:underline">
+                <PreservedLink to="/" className="inline-block py-1 hover:underline">
                   Home
                 </PreservedLink>
               </li>
               <li>
-                <PreservedLink to="/services" className="hover:underline">
+                <PreservedLink to="/services" className="inline-block py-1 hover:underline">
                   Decks, Patios &amp; Pergolas
                 </PreservedLink>
               </li>
               <li>
-                <PreservedLink to="/portfolio" className="hover:underline">
+                <PreservedLink to="/portfolio" className="inline-block py-1 hover:underline">
                   Recent Builds Portfolio
                 </PreservedLink>
               </li>
               <li>
-                <PreservedLink to="/estimator" className="hover:underline">
+                <PreservedLink to="/estimator" className="inline-block py-1 hover:underline">
                   Instant Ballpark Estimator
                 </PreservedLink>
               </li>
               <li>
-                <PreservedLink to="/about" className="hover:underline">
+                <PreservedLink to="/about" className="inline-block py-1 hover:underline">
                   About Our Crew &amp; Standards
                 </PreservedLink>
               </li>
               <li>
-                <PreservedLink to="/contact" className="hover:underline">
+                <PreservedLink to="/contact" className="inline-block py-1 hover:underline">
                   Contact &amp; Free Measurement
                 </PreservedLink>
               </li>
@@ -108,13 +108,13 @@ export const Footer: React.FC = () => {
             &copy; {year} {company}. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <PreservedLink to="/privacy" className="hover:underline font-medium">
+            <PreservedLink to="/privacy" className="inline-block py-1 hover:underline font-medium">
               Privacy Policy
             </PreservedLink>
-            <PreservedLink to="/terms" className="hover:underline font-medium">
+            <PreservedLink to="/terms" className="inline-block py-1 hover:underline font-medium">
               Terms of Service
             </PreservedLink>
-            <PreservedLink to="/sms-disclosure" className="hover:underline font-medium">
+            <PreservedLink to="/sms-disclosure" className="inline-block py-1 hover:underline font-medium">
               SMS &amp; Accessibility
             </PreservedLink>
             <span>Licensed &amp; Insured Contractors · {city}</span>

@@ -3,8 +3,7 @@ import { useBrand } from '../lib/brandConfig';
 import { useTheme } from '../lib/themeContext';
 import Stepper, { Step } from './Stepper';
 import JellyRadio from './JellyRadio';
-import GlideSelect, { type GlideSelectOption } from './GlideSelect';
-import { CheckIcon, CheckCircleIcon, PhoneIcon, ShieldCheckIcon } from './Icons';
+import { CheckIcon, CheckCircleIcon } from './Icons';
 
 interface MaterialOption {
   id: string;
@@ -68,24 +67,17 @@ const MATERIAL_OPTIONS: MaterialOption[] = [
 ];
 
 const SIZE_PRESETS = [
-  { id: '150', label: '12×12 Small', sqft: 150, dims: '150 sq ft' },
-  { id: '320', label: '16×20 Standard', sqft: 320, dims: '320 sq ft' },
-  { id: '500', label: '20×25 Entertainer', sqft: 500, dims: '500 sq ft' },
-  { id: '670', label: '24×28 Large', sqft: 670, dims: '670 sq ft' },
+  { id: '150', label: '12×12 · 150 sq ft', sqft: 150 },
+  { id: '320', label: '16×20 · 320 sq ft', sqft: 320 },
+  { id: '500', label: '20×25 · 500 sq ft', sqft: 500 },
+  { id: '670', label: '24×28 · 670 sq ft', sqft: 670 },
 ] as const;
 
 const GRADE_OPTIONS = [
-  { id: 'level', label: 'Level Yard', desc: 'Standard grade & easy access', multiplier: 1.0 },
+  { id: 'level', label: 'Level Yard', desc: 'Standard grade', multiplier: 1.0 },
   { id: 'slope', label: 'Gentle Slope', desc: 'Stepped footings (+6%)', multiplier: 1.06 },
-  { id: 'steep', label: 'Walkout / Steep', desc: 'Deep piers & grading (+12%)', multiplier: 1.12 },
+  { id: 'steep', label: 'Walkout / Steep', desc: 'Deep piers (+12%)', multiplier: 1.12 },
 ] as const;
-
-const MEASUREMENT_WINDOWS: GlideSelectOption[] = [
-  { value: 'Morning (8:00 AM – 11:00 AM)', label: 'Morning (8:00 AM – 11:00 AM)', tag: 'Fastest' },
-  { value: 'Midday (11:00 AM – 2:00 PM)', label: 'Midday (11:00 AM – 2:00 PM)' },
-  { value: 'Afternoon (2:00 PM – 5:30 PM)', label: 'Afternoon (2:00 PM – 5:30 PM)' },
-  { value: 'Saturday Morning (8:30 AM – 1:00 PM)', label: 'Saturday Morning (8:30 AM – 1:00 PM)', tag: 'Weekend' },
-];
 
 function roundToHundred(amount: number): number {
   return Math.round(amount / 100) * 100;
@@ -114,7 +106,6 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
 
   const [leadName, setLeadName] = useState('');
   const [leadPhone, setLeadPhone] = useState('');
-  const [preferredWindow, setPreferredWindow] = useState(MEASUREMENT_WINDOWS[0].value);
   const [leadError, setLeadError] = useState('');
   const [leadSubmitted, setLeadSubmitted] = useState(false);
 
@@ -219,11 +210,11 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
     scrollEstimatorCardIntoView();
   };
 
-  const tags = [
+  const summaryItems = [
     `${effectiveSqft} sq ft`,
     elevation === 'elevated' ? 'Elevated 2nd-Story' : 'Ground-Level',
     activeGrade.label,
-    ...(addPergola ? ['Custom Cedar Pergola'] : []),
+    ...(addPergola ? ['Cedar Pergola'] : []),
     ...(addTearOut ? ['Old Deck Tear-Out'] : []),
   ];
 
@@ -244,8 +235,7 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
         </h2>
         <p className="mt-2 text-sm sm:text-base text-[#57534E] dark:text-[#B8BDC7]">
           Estimate for <span className="font-semibold text-[#1C1917] dark:text-[#F5F5F4]">{company}</span> in{' '}
-          {city} — pick your square footage and upgrades first, then see instant installed pricing
-          side-by-side.
+          {city}.
         </p>
       </div>
 
@@ -255,27 +245,6 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
         style={{ overflowAnchor: 'none' }}
         className="rounded-2xl bg-white dark:bg-[#161B22] border border-[#E5DFD5] dark:border-[#262C36] shadow-sm p-4 sm:p-6 lg:p-8"
       >
-        {/* Live ballpark summary strip on Steps 1–3 */}
-        {step < 4 && (
-          <div className="mb-4 sm:mb-5 rounded-xl bg-[#FAF8F5] dark:bg-[#0E1116] border border-[#E5DFD5] dark:border-[#262C36] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="font-semibold text-[#57534E] dark:text-[#B8BDC7]">
-                {selectedPlan.material.shortName}:
-              </span>
-              <span
-                className="font-extrabold tabular-nums"
-                style={{ color: 'var(--brand-accent-ink)' }}
-              >
-                {formatCurrency(selectedPlan.minTotal)} – {formatCurrency(selectedPlan.maxTotal)}
-              </span>
-            </div>
-            <div className="text-xs font-medium text-[#57534E] dark:text-[#9CA3AF] tabular-nums">
-              {effectiveSqft} sq ft ·{' '}
-              {elevation === 'elevated' ? 'Elevated 2nd-Story' : 'Ground-Level'}
-            </div>
-          </div>
-        )}
-
         <Stepper
           step={step}
           onStepChange={(next) => {
@@ -290,23 +259,17 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
           accentColor={accent}
           hideNextOnLastStep
           backButtonText="Back"
-          nextButtonText={
-            step === 1
-              ? 'Next: Upgrades & Grade'
-              : step === 2
-                ? 'Compare Style Prices'
-                : 'Lock In This Quote'
-          }
+          nextButtonText="Next"
         >
           {/* STEP 1: SIZE & ELEVATION */}
           <Step title="Size">
             <div className="space-y-5 pt-1">
               <div>
                 <h3 className="text-base sm:text-lg font-bold text-[#1C1917] dark:text-[#F5F5F4]">
-                  1. Pick Your Deck or Patio Size &amp; Elevation
+                  1. Deck Size &amp; Elevation
                 </h3>
                 <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#B8BDC7] mt-0.5">
-                  Tap a common layout or dial in your square footage—we measure exact dimensions on site.
+                  Select a preset layout or enter custom square footage (150–800 sq ft).
                 </p>
               </div>
 
@@ -319,7 +282,7 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
                       type="button"
                       onClick={() => handlePresetClick(preset.sqft)}
                       aria-pressed={isSelected}
-                      className={`text-left rounded-xl p-3 border transition-all flex flex-col justify-between gap-1 min-w-0 ${
+                      className={`text-center rounded-xl px-3 py-3 border transition-colors min-w-0 text-xs sm:text-sm font-bold tabular-nums ${
                         isSelected
                           ? 'border-transparent shadow-sm'
                           : 'bg-[#FAF8F5] dark:bg-[#0E1116] text-[#1C1917] dark:text-[#F5F5F4] border-[#E5DFD5] dark:border-[#262C36] hover:border-[#C9BFB1] dark:hover:border-[#3A4352]'
@@ -333,77 +296,37 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
                           : undefined
                       }
                     >
-                      <span className="text-sm font-extrabold leading-tight">{preset.label}</span>
-                      <span
-                        className={`text-[11px] leading-tight tabular-nums ${
-                          isSelected ? 'opacity-85' : 'text-[#57534E] dark:text-[#9CA3AF]'
-                        }`}
-                      >
-                        {preset.dims}
-                      </span>
+                      {preset.label}
                     </button>
                   );
                 })}
               </div>
 
-              {/* Exact Sq Ft Input + Slider */}
-              <div className="rounded-xl bg-[#FAF8F5] dark:bg-[#0E1116] border border-[#E5DFD5] dark:border-[#262C36] p-4 space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <label
-                      htmlFor="est-exact-sqft"
-                      className="block text-sm font-bold text-[#1C1917] dark:text-[#F5F5F4]"
-                    >
-                      Or enter exact square footage
-                    </label>
-                    <p className="text-xs text-[#57534E] dark:text-[#9CA3AF] mt-0.5">
-                      Adjusts smoothly between 150 and 800 sq ft.
-                    </p>
-                  </div>
-                  <div className="relative flex items-center w-full sm:w-40 shrink-0">
-                    <input
-                      id="est-exact-sqft"
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      value={customSqftText}
-                      onChange={(e) => {
-                        const digits = e.target.value.replace(/[^0-9]/g, '').slice(0, 3);
-                        setCustomSqftText(digits);
-                      }}
-                      placeholder={String(sqft)}
-                      className="w-full h-11 pl-3.5 pr-12 rounded-xl bg-white dark:bg-[#161B22] border border-[#D6CEC2] dark:border-[#2B323D] text-sm font-bold text-[#1C1917] dark:text-[#F5F5F4] placeholder:text-[#78716C] dark:placeholder:text-[#6B7280] focus:border-[color:var(--brand-accent-ink)] focus:outline-none tabular-nums"
-                    />
-                    <span className="absolute right-3.5 text-xs font-bold text-[#57534E] dark:text-[#9CA3AF] pointer-events-none">
-                      sq ft
-                    </span>
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="deck-sqft-slider" className="sr-only">
-                    Square footage slider
-                  </label>
+              {/* Compact Numeric Custom Square-Footage Input */}
+              <div className="rounded-xl bg-[#FAF8F5] dark:bg-[#0E1116] border border-[#E5DFD5] dark:border-[#262C36] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <label
+                  htmlFor="est-exact-sqft"
+                  className="text-sm font-semibold text-[#1C1917] dark:text-[#F5F5F4]"
+                >
+                  Custom size (150–800 sq ft)
+                </label>
+                <div className="relative flex items-center w-full sm:w-40 shrink-0">
                   <input
-                    id="deck-sqft-slider"
-                    type="range"
-                    min={150}
-                    max={800}
-                    step={10}
-                    value={effectiveSqft}
+                    id="est-exact-sqft"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    value={customSqftText}
                     onChange={(e) => {
-                      setSqft(Number(e.target.value));
-                      setCustomSqftText('');
+                      const digits = e.target.value.replace(/[^0-9]/g, '').slice(0, 3);
+                      setCustomSqftText(digits);
                     }}
-                    className="brand-range"
+                    placeholder={String(sqft)}
+                    className="w-full h-10 pl-3.5 pr-12 rounded-xl bg-white dark:bg-[#161B22] border border-[#D6CEC2] dark:border-[#2B323D] text-sm font-bold text-[#1C1917] dark:text-[#F5F5F4] placeholder:text-[#78716C] dark:placeholder:text-[#6B7280] focus:border-[color:var(--brand-accent-ink)] focus:outline-none tabular-nums"
                   />
-                  <div className="flex justify-between text-[11px] font-medium text-[#57534E] dark:text-[#9CA3AF] mt-1.5 tabular-nums">
-                    <span>150 sq ft</span>
-                    <span className="font-bold" style={{ color: 'var(--brand-accent-ink)' }}>
-                      {effectiveSqft} sq ft
-                    </span>
-                    <span>800 sq ft</span>
-                  </div>
+                  <span className="absolute right-3.5 text-xs font-bold text-[#57534E] dark:text-[#9CA3AF] pointer-events-none">
+                    sq ft
+                  </span>
                 </div>
               </div>
 
@@ -413,13 +336,10 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
                   <span className="text-sm font-semibold text-[#1C1917] dark:text-[#F5F5F4]">
                     Deck Elevation
                   </span>
-                  <span
-                    className="text-xs font-semibold"
-                    style={{ color: 'var(--brand-accent-ink)' }}
-                  >
+                  <span className="text-xs font-medium text-[#57534E] dark:text-[#9CA3AF]">
                     {elevation === 'elevated'
-                      ? '+$3,500–$6,000 structural piers, stairs & railing'
-                      : 'Under 30" above grade · standard steps'}
+                      ? '2nd-story piers, stairs & railing (+$3,500–$6,000)'
+                      : 'Under 30" above grade'}
                   </span>
                 </div>
                 <div className="flex justify-center max-w-full overflow-hidden py-1">
@@ -445,14 +365,10 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
             <div className="space-y-5 pt-1">
               <div>
                 <h3 className="text-base sm:text-lg font-bold text-[#1C1917] dark:text-[#F5F5F4]">
-                  2. Pergola Add-On, Tear-Out &amp; Yard Grade
+                  2. Upgrades &amp; Yard Grade
                 </h3>
-                <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#B8BDC7] mt-0.5">
-                  Include shade structures or old-deck demolition for accurate side-by-side totals.
-                </p>
               </div>
 
-              {/* Toggle Switches matching FenceEstimator */}
               <div className="space-y-3">
                 <div className="rounded-xl bg-[#FAF8F5] dark:bg-[#0E1116] border border-[#E5DFD5] dark:border-[#262C36] p-3.5 sm:p-4 flex items-center justify-between gap-4">
                   <div className="min-w-0">
@@ -460,7 +376,7 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
                       Add Custom Cedar Pergola
                     </p>
                     <p className="text-xs text-[#57534E] dark:text-[#9CA3AF] mt-0.5">
-                      Heavy-timber Western Red Cedar shade structure (+$4,000–$7,500)
+                      Heavy-timber shade structure (+$4,000–$7,500)
                     </p>
                   </div>
                   <button
@@ -488,7 +404,7 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
                       Old Deck Tear-Out &amp; Disposal
                     </p>
                     <p className="text-xs text-[#57534E] dark:text-[#9CA3AF] mt-0.5">
-                      Full demolition, nail sweep, and haul-away (+$900–$1,800)
+                      Demolition and haul-away (+$900–$1,800)
                     </p>
                   </div>
                   <button
@@ -511,11 +427,10 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
                 </div>
               </div>
 
-              {/* Site Grade JellyRadio */}
               <div className="pt-2 border-t border-[#EFECE5] dark:border-[#262C36] space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-[#1C1917] dark:text-[#F5F5F4]">
-                    Yard Slope &amp; Footing Access
+                    Yard Slope
                   </span>
                   <span className="text-xs font-medium text-[#57534E] dark:text-[#9CA3AF]">
                     {activeGrade.desc}
@@ -541,12 +456,10 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
             <div className="space-y-4 pt-1">
               <div>
                 <h3 className="text-base sm:text-lg font-bold text-[#1C1917] dark:text-[#F5F5F4]">
-                  3. Compare Installed Pricing for Your Yard
+                  3. Select Your Deck or Patio Style
                 </h3>
-                <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#B8BDC7] mt-0.5">
-                  Live totals for {effectiveSqft} sq ft (
-                  {elevation === 'elevated' ? 'Elevated 2nd-Story' : 'Ground-Level'}) with your
-                  selected upgrades.
+                <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#B8BDC7] mt-0.5 tabular-nums">
+                  Estimated installed totals for {effectiveSqft} sq ft ({elevation === 'elevated' ? 'Elevated' : 'Ground-Level'}).
                 </p>
               </div>
 
@@ -559,7 +472,7 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
                       type="button"
                       onClick={() => setMaterialId(material.id)}
                       aria-pressed={isSelected}
-                      className={`text-left rounded-2xl p-4 sm:p-5 border transition-all flex flex-col justify-between gap-3.5 min-w-0 ${
+                      className={`text-left rounded-2xl p-4 sm:p-5 border transition-colors flex flex-col justify-between gap-3 min-w-0 ${
                         isSelected
                           ? 'bg-[#FAF8F5] dark:bg-[#12161D] ring-2'
                           : 'border-[#E5DFD5] dark:border-[#262C36] bg-white dark:bg-[#0E1116] hover:border-[#C9BFB1] dark:hover:border-[#3A4352]'
@@ -573,54 +486,48 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
                           : undefined
                       }
                     >
-                      <div className="space-y-3 min-w-0">
+                      <div className="space-y-2.5 min-w-0">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-base font-extrabold text-[#1C1917] dark:text-[#F5F5F4]">
-                                {material.label}
-                              </span>
-                              {material.popularBadge && (
-                                <span
-                                  className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide"
-                                  style={{
-                                    backgroundColor: 'var(--brand-primary)',
-                                    color: 'var(--brand-primary-fg)',
-                                  }}
-                                >
-                                  {material.popularBadge}
-                                </span>
-                              )}
-                            </div>
+                            <span className="text-base font-extrabold text-[#1C1917] dark:text-[#F5F5F4] block">
+                              {material.label}
+                            </span>
                             <p className="text-xs text-[#57534E] dark:text-[#9CA3AF] mt-0.5">
                               {material.tagline}
                             </p>
                           </div>
+                          {isSelected ? (
+                            <span
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0"
+                              style={{
+                                backgroundColor: 'var(--brand-primary)',
+                                color: 'var(--brand-primary-fg)',
+                              }}
+                            >
+                              <CheckIcon className="w-3 h-3" />
+                              Selected
+                            </span>
+                          ) : material.popularBadge ? (
+                            <span
+                              className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide shrink-0"
+                              style={{
+                                backgroundColor: 'var(--brand-badge-bg)',
+                                color: 'var(--brand-accent-ink)',
+                              }}
+                            >
+                              {material.popularBadge}
+                            </span>
+                          ) : null}
                         </div>
 
-                        <div className="pt-1">
-                          <p
-                            className="text-2xl font-extrabold tracking-tight tabular-nums"
-                            style={{ color: 'var(--brand-accent-ink)' }}
-                          >
-                            {formatCurrency(minTotal)} – {formatCurrency(maxTotal)}
-                          </p>
-                          <p className="text-[11px] font-medium text-[#57534E] dark:text-[#9CA3AF] mt-0.5 tabular-nums">
-                            Estimated installed total (${material.minPerSqFt}–${material.maxPerSqFt}
-                            /sq ft base)
-                          </p>
-                        </div>
+                        <p
+                          className="text-2xl font-extrabold tracking-tight tabular-nums"
+                          style={{ color: 'var(--brand-accent-ink)' }}
+                        >
+                          {formatCurrency(minTotal)} – {formatCurrency(maxTotal)}
+                        </p>
 
-                        <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold">
-                          <span className="px-2.5 py-0.5 rounded-md bg-[#EFECE5] dark:bg-[#161B22] text-[#1C1917] dark:text-[#F5F5F4] border border-[#E5DFD5] dark:border-[#262C36]">
-                            {material.lifespan}
-                          </span>
-                          <span className="px-2.5 py-0.5 rounded-md bg-[#EFECE5] dark:bg-[#161B22] text-[#57534E] dark:text-[#B8BDC7] border border-[#E5DFD5] dark:border-[#262C36]">
-                            {material.maintenance}
-                          </span>
-                        </div>
-
-                        <ul className="space-y-1.5 text-xs text-[#57534E] dark:text-[#B8BDC7]">
+                        <ul className="space-y-1 text-xs text-[#57534E] dark:text-[#B8BDC7]">
                           {material.highlights.map((item) => (
                             <li key={item} className="flex items-start gap-1.5">
                               <span
@@ -634,25 +541,6 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
                           ))}
                         </ul>
                       </div>
-
-                      <div
-                        className={`h-9 px-3.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors ${
-                          isSelected
-                            ? ''
-                            : 'bg-[#F0ECE4] dark:bg-[#161B22] text-[#1C1917] dark:text-[#F5F5F4] border border-[#E5DFD5] dark:border-[#262C36]'
-                        }`}
-                        style={
-                          isSelected
-                            ? {
-                                backgroundColor: 'var(--brand-primary)',
-                                color: 'var(--brand-primary-fg)',
-                              }
-                            : undefined
-                        }
-                      >
-                        {isSelected && <CheckIcon className="w-3.5 h-3.5" />}
-                        <span>{isSelected ? 'Selected' : 'Choose Style'}</span>
-                      </div>
                     </button>
                   );
                 })}
@@ -664,59 +552,28 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
           <Step title="Book Quote">
             <div className="space-y-5 pt-1">
               <div
-                className="rounded-2xl p-4 sm:p-6 space-y-4 shadow-sm"
+                className="rounded-2xl p-5 sm:p-6 space-y-2.5 shadow-sm"
                 style={{
                   backgroundColor: 'var(--brand-primary)',
                   color: 'var(--brand-primary-fg)',
                 }}
               >
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-wider opacity-85">
-                      Estimate for {company} · {selectedPlan.material.label}
-                    </p>
-                    <p className="text-3xl sm:text-4xl font-extrabold tracking-tight mt-1 tabular-nums">
-                      {formatCurrency(selectedPlan.minTotal)} –{' '}
-                      {formatCurrency(selectedPlan.maxTotal)}
-                    </p>
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-black/20 px-3 py-1.5 rounded-full self-start sm:self-auto">
-                    <ShieldCheckIcon className="w-4 h-4 shrink-0" />
-                    Code-Compliant Footings
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="px-2.5 py-1 rounded-md bg-black/20 text-xs font-semibold"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-
-                <p className="text-xs opacity-85 leading-relaxed">
-                  Rounded to the nearest $100. Includes concrete footings, structural framing,
-                  hardware, and labor. Final fixed quote is confirmed after a free on-site
-                  measurement in {city}.
+                <p className="text-xs font-bold uppercase tracking-wider opacity-85">
+                  Estimate for {company} · {selectedPlan.material.label}
+                </p>
+                <p className="text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums">
+                  {formatCurrency(selectedPlan.minTotal)} – {formatCurrency(selectedPlan.maxTotal)}
+                </p>
+                <p className="text-xs sm:text-sm opacity-90">
+                  {summaryItems.join(' · ')}
                 </p>
               </div>
-
-              <a
-                href={telHref}
-                className="w-full h-12 rounded-xl border border-[#D4CBC0] dark:border-[#2B323D] bg-[#FAF8F5] dark:bg-[#0E1116] text-[#1C1917] dark:text-[#F5F5F4] hover:bg-[#EFECE5] dark:hover:bg-[#1E2530] inline-flex items-center justify-center gap-2 font-bold text-sm sm:text-base transition-colors"
-              >
-                <PhoneIcon className="w-4 h-4" />
-                <span>Call {phone} to Lock In Your On-Site Quote</span>
-              </a>
 
               {leadSubmitted ? (
                 <div
                   role="status"
                   aria-live="polite"
-                  className="rounded-xl bg-[#FAF8F5] dark:bg-[#0E1116] border border-emerald-500/40 p-5 space-y-2"
+                  className="rounded-xl bg-[#FAF8F5] dark:bg-[#0E1116] border border-emerald-500/40 p-5"
                 >
                   <div className="flex items-start gap-3">
                     <span style={{ color: 'var(--brand-accent-ink)' }} className="mt-0.5 shrink-0">
@@ -724,46 +581,27 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
                     </span>
                     <div className="min-w-0">
                       <h3 className="text-base font-bold text-[#1C1917] dark:text-[#F5F5F4]">
-                        On-Site Measurement Requested
+                        Exact Quote Request Received
                       </h3>
                       <p className="text-sm text-[#57534E] dark:text-[#B8BDC7] mt-1">
-                        Thank you, {leadName}. {company} logged your{' '}
-                        <span className="font-semibold text-[#1C1917] dark:text-[#F5F5F4]">
-                          {selectedPlan.material.shortName} ({effectiveSqft} sq ft)
-                        </span>{' '}
-                        ballpark ({formatCurrency(selectedPlan.minTotal)} –{' '}
-                        {formatCurrency(selectedPlan.maxTotal)}) with preferred window{' '}
-                        <span className="font-semibold text-[#1C1917] dark:text-[#F5F5F4]">
-                          {preferredWindow}
-                        </span>
-                        . We will call{' '}
+                        Thank you, {leadName}. {company} will call{' '}
                         <span className="font-semibold text-[#1C1917] dark:text-[#F5F5F4] tabular-nums">
                           {leadPhone}
                         </span>{' '}
-                        within one business day.
+                        within one business day to schedule your free on-site measurement in {city}.
                       </p>
                     </div>
                   </div>
                 </div>
               ) : (
                 <form onSubmit={handleLeadSubmit} noValidate className="space-y-4">
-                  <div>
-                    <h3 className="text-base font-bold text-[#1C1917] dark:text-[#F5F5F4]">
-                      Or Request Your Free On-Site Measurement
-                    </h3>
-                    <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#B8BDC7] mt-0.5">
-                      No obligation—we measure grade slope, ledger height, and utility lines in{' '}
-                      {city}.
-                    </p>
-                  </div>
-
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="min-w-0">
                       <label
                         htmlFor="est-lead-name"
                         className="block text-xs font-semibold text-[#44403C] dark:text-[#B8BDC7] mb-1.5"
                       >
-                        Full Name
+                        Name
                       </label>
                       <input
                         id="est-lead-name"
@@ -773,7 +611,7 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
                         value={leadName}
                         onChange={(e) => setLeadName(e.target.value)}
                         placeholder="Your full name"
-                        className="w-full h-12 px-3.5 rounded-xl bg-[#FAF8F5] dark:bg-[#0E1116] border border-[#D6CEC2] dark:border-[#2B323D] text-sm text-[#1C1917] dark:text-[#F5F5F4] placeholder:text-[#78716C] dark:placeholder:text-[#6B7280] focus:border-[color:var(--brand-accent-ink)] focus:outline-none"
+                        className="w-full h-11 px-3.5 rounded-xl bg-[#FAF8F5] dark:bg-[#0E1116] border border-[#D6CEC2] dark:border-[#2B323D] text-sm text-[#1C1917] dark:text-[#F5F5F4] placeholder:text-[#78716C] dark:placeholder:text-[#6B7280] focus:border-[color:var(--brand-accent-ink)] focus:outline-none"
                       />
                     </div>
 
@@ -782,7 +620,7 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
                         htmlFor="est-lead-phone"
                         className="block text-xs font-semibold text-[#44403C] dark:text-[#B8BDC7] mb-1.5"
                       >
-                        Phone Number
+                        Phone
                       </label>
                       <input
                         id="est-lead-phone"
@@ -792,34 +630,10 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
                         value={leadPhone}
                         onChange={(e) => setLeadPhone(e.target.value)}
                         placeholder={phone}
-                        className="w-full h-12 px-3.5 rounded-xl bg-[#FAF8F5] dark:bg-[#0E1116] border border-[#D6CEC2] dark:border-[#2B323D] text-sm text-[#1C1917] dark:text-[#F5F5F4] placeholder:text-[#78716C] dark:placeholder:text-[#6B7280] focus:border-[color:var(--brand-accent-ink)] focus:outline-none tabular-nums"
-                      />
-                    </div>
-
-                    <div className="sm:col-span-2 min-w-0">
-                      <label
-                        htmlFor="est-window"
-                        className="block text-xs font-semibold text-[#44403C] dark:text-[#B8BDC7] mb-1.5"
-                      >
-                        Preferred Measurement Window
-                      </label>
-                      <GlideSelect
-                        id="est-window"
-                        ariaLabel="Preferred Measurement Window"
-                        options={MEASUREMENT_WINDOWS}
-                        value={preferredWindow}
-                        onChange={setPreferredWindow}
-                        size="lg"
-                        theme={theme}
-                        className="w-full"
+                        className="w-full h-11 px-3.5 rounded-xl bg-[#FAF8F5] dark:bg-[#0E1116] border border-[#D6CEC2] dark:border-[#2B323D] text-sm text-[#1C1917] dark:text-[#F5F5F4] placeholder:text-[#78716C] dark:placeholder:text-[#6B7280] focus:border-[color:var(--brand-accent-ink)] focus:outline-none tabular-nums"
                       />
                     </div>
                   </div>
-
-                  <p className="text-[11px] text-[#57534E] dark:text-[#9CA3AF] leading-snug">
-                    By submitting, you agree that {company} may call or text you about your deck
-                    estimate.
-                  </p>
 
                   {leadError && (
                     <p role="alert" className="text-xs font-semibold text-red-700 dark:text-red-400">
@@ -831,8 +645,18 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ compact = false })
                     type="submit"
                     className="btn-brand w-full h-12 rounded-xl text-sm sm:text-base font-bold shadow-sm"
                   >
-                    Book Free On-Site Measurement
+                    Request Exact Quote
                   </button>
+
+                  <p className="text-center text-xs text-[#57534E] dark:text-[#9CA3AF]">
+                    <a
+                      href={telHref}
+                      className="font-semibold hover:underline"
+                      style={{ color: 'var(--brand-accent-ink)' }}
+                    >
+                      or call {phone}
+                    </a>
+                  </p>
                 </form>
               )}
             </div>

@@ -1,12 +1,10 @@
-import React, { useEffect, useRef } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { BrandProvider, useBrand } from './lib/brandConfig';
 import { ThemeProvider } from './lib/themeContext';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
-import { CustomScrollbar } from './components/CustomScrollbar';
-import { MobileStickyBar } from './components/MobileStickyBar';
 import { HomePage } from './pages/HomePage';
 import { ServicesPage } from './pages/ServicesPage';
 import { PortfolioPage } from './pages/PortfolioPage';
@@ -16,6 +14,13 @@ import { ContactPage } from './pages/ContactPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { TermsPage } from './pages/TermsPage';
 import { SmsDisclosurePage } from './pages/SmsDisclosurePage';
+
+const LazyCustomScrollbar = lazy(() =>
+  import('./components/CustomScrollbar').then((m) => ({ default: m.CustomScrollbar }))
+);
+const LazyMobileStickyBar = lazy(() =>
+  import('./components/MobileStickyBar').then((m) => ({ default: m.MobileStickyBar }))
+);
 
 const ROUTE_ORDER: Record<string, number> = {
   '/': 0,
@@ -65,6 +70,11 @@ const AppShell: React.FC = () => {
   const { isPreview } = useBrand();
   const prefersReduced = useReducedMotion();
   const disableMotion = isPreview || Boolean(prefersReduced);
+
+  const [clientReady, setClientReady] = useState(false);
+  useEffect(() => {
+    setClientReady(true);
+  }, []);
 
   const normPath = normalizePath(location.pathname);
   const currIdx = ROUTE_ORDER[normPath] ?? 5;
@@ -129,8 +139,12 @@ const AppShell: React.FC = () => {
         </main>
         <Footer />
       </div>
-      <MobileStickyBar />
-      <CustomScrollbar />
+      {clientReady && !isPreview && (
+        <Suspense fallback={null}>
+          <LazyMobileStickyBar />
+          <LazyCustomScrollbar />
+        </Suspense>
+      )}
     </>
   );
 };

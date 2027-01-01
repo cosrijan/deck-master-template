@@ -97,7 +97,7 @@ export const AboutPage: React.FC = () => {
                   alt={`David Mercer, Owner and Lead Builder serving ${city}`}
                   width={160}
                   height={160}
-                  loading="eager"
+                  loading="lazy"
                   decoding="async"
                   className="w-full h-full object-cover"
                 />

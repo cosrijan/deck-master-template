@@ -445,7 +445,7 @@ export default function FocusPullCarousel({
                 alt={isMiddleCopy ? sl.alt || sl.title || '' : ''}
                 width={sl.width}
                 height={sl.height}
-                loading="lazy"
+                loading="eager"
                 decoding="async"
                 draggable={false}
               />

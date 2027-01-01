@@ -292,10 +292,27 @@ export default function RubberSegment({
       edgeR.jump(b.r);
       return;
     }
-    const u = stretch / (100 * Math.sqrt(Math.abs(to - from) || 1));
+    const dist = Math.abs(to - from);
+    const dir = Math.sign(to - from) || 1;
+    const u = stretch / (100 * Math.sqrt(dist || 1));
+    let targetL = b.l + (Math.min(a.l, b.l) - b.l) * u;
+    let targetR = b.r + (Math.max(a.r, b.r) - b.r) * u;
+
+    if (dist > 1) {
+      const adj = slots.current[to - dir] ?? b;
+      const maxStretchSpan = Math.max(adj.r, b.r) - Math.min(adj.l, b.l);
+      if (targetR - targetL > maxStretchSpan) {
+        if (dir > 0) {
+          targetL = targetR - maxStretchSpan;
+        } else {
+          targetR = targetL + maxStretchSpan;
+        }
+      }
+    }
+
     const tween = { duration: t(DILATE), ease: EASE_OUT };
-    animate(edgeL, b.l + (Math.min(a.l, b.l) - b.l) * u, tween);
-    animate(edgeR, b.r + (Math.max(a.r, b.r) - b.r) * u, tween);
+    animate(edgeL, targetL, tween);
+    animate(edgeR, targetR, tween);
     handoff.current = window.setTimeout(
       () => land(to, null, false, true),
       t(HANDOFF) * 1000
