@@ -1,15 +1,21 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { useBrand, usePageTitle } from '../lib/brandConfig';
 import {
   PORTFOLIO_CATEGORIES,
   PORTFOLIO_PROJECTS,
   type PortfolioCategory,
+  type PortfolioProject,
 } from '../data/siteData';
-import { PortfolioCard } from '../components/PortfolioCard';
 import { Masonry } from '../components/Masonry';
 import { PreservedLink } from '../components/PreservedLink';
-import { CalculatorIcon, PhoneIcon } from '../components/Icons';
+import { CalculatorIcon, CheckIcon, PhoneIcon } from '../components/Icons';
+
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+type PortfolioMasonryItem = PortfolioProject & {
+  metaLine: string;
+};
 
 export const PortfolioPage: React.FC = () => {
   const { shortName, city, phone, telHref, isPreview } = useBrand();
@@ -21,7 +27,7 @@ export const PortfolioPage: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<PortfolioCategory>('All');
   const [isDesktopGrid, setIsDesktopGrid] = useState<boolean>(true);
 
-  useEffect(() => {
+  useIsoLayoutEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
     const mq = window.matchMedia('(min-width: 768px)');
     const sync = () => setIsDesktopGrid(mq.matches);
@@ -30,10 +36,17 @@ export const PortfolioPage: React.FC = () => {
     return () => mq.removeEventListener('change', sync);
   }, []);
 
-  const filteredProjects =
-    activeCategory === 'All'
-      ? PORTFOLIO_PROJECTS
-      : PORTFOLIO_PROJECTS.filter((p) => p.category === activeCategory);
+  const filteredItems = useMemo<PortfolioMasonryItem[]>(() => {
+    const base =
+      activeCategory === 'All'
+        ? PORTFOLIO_PROJECTS
+        : PORTFOLIO_PROJECTS.filter((p) => p.category === activeCategory);
+
+    return base.map((project) => ({
+      ...project,
+      metaLine: `${city} · ${project.sqft} · ${project.category}`,
+    }));
+  }, [activeCategory, city]);
 
   return (
     <div className="py-8 sm:py-12">
@@ -49,8 +62,8 @@ export const PortfolioPage: React.FC = () => {
             Project Portfolio
           </h1>
           <p className="mt-3 text-sm sm:text-base text-[#57534E] dark:text-[#B8BDC7] leading-relaxed">
-            Explore recent composite decks, Western Red Cedar builds, heavy-timber pergolas, and
-            second-story staircases completed by {shortName}. Tap any card to flip for specs.
+            Explore composite decks, cedar builds, timber pergolas, and custom stairs crafted by{' '}
+            {shortName}. Tap any photo for full specs.
           </p>
         </div>
 
@@ -89,21 +102,108 @@ export const PortfolioPage: React.FC = () => {
           })}
         </div>
 
-        {/* Masonry + FlipCard Showcase (3-col desktop >= 768px, 2-col mobile < 768px) */}
+        {/* Pure Masonry Grid with Hover Captions & Scrollable Lightbox */}
         <div className="mb-12">
           <Masonry
-            items={filteredProjects}
+            items={filteredItems}
             columns={isDesktopGrid ? 3 : 2}
-            gap={isDesktopGrid ? 18 : 12}
-            radius={16}
+            gap={isDesktopGrid ? 16 : 12}
+            radius={14}
             animateFrom={disableMotion ? 'none' : 'bottom'}
             blurToFocus={!disableMotion}
             revealOnScroll={!disableMotion}
+            disableMotion={disableMotion}
             stagger={0.045}
             duration={0.52}
             bounce={0.14}
-            renderItem={(project) => (
-              <PortfolioCard project={project} resetKey={activeCategory} />
+            hoverEffect="zoom"
+            captions="hover"
+            focusOnHover={false}
+            lightbox
+            draggable={false}
+            renderLightboxDetails={(project, { index, total }) => (
+              <div className="space-y-4">
+                <div>
+                  <div className="flex items-center justify-between gap-3 mb-2">
+                    <p
+                      className="text-xs sm:text-sm font-semibold"
+                      style={{ color: 'var(--brand-accent-ink)' }}
+                    >
+                      {project.metaLine}
+                    </p>
+                    <span className="text-xs font-semibold tabular-nums text-[#78716C] dark:text-[#9CA3AF] shrink-0">
+                      {index + 1} / {total}
+                    </span>
+                  </div>
+
+                  <h2 className="text-xl sm:text-2xl font-extrabold text-[#1C1917] dark:text-[#F5F5F4] leading-snug">
+                    {project.title}
+                  </h2>
+
+                  <p className="mt-2.5 text-sm sm:text-[15px] text-[#57534E] dark:text-[#B8BDC7] leading-relaxed">
+                    {project.description}
+                  </p>
+                </div>
+
+                {/* 2x2 Spec Grid */}
+                <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#FAF8F5] border border-[#E5DFD5] dark:bg-[#0E1116]/80 dark:border-[#262C36] p-3.5 text-xs sm:text-sm">
+                  <div className="min-w-0">
+                    <span className="block text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-[#78716C] dark:text-[#9CA3AF]">
+                      Material
+                    </span>
+                    <span className="block mt-0.5 font-bold text-[#1C1917] dark:text-[#F5F5F4]">
+                      {project.material}
+                    </span>
+                  </div>
+                  <div className="min-w-0">
+                    <span className="block text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-[#78716C] dark:text-[#9CA3AF]">
+                      Area
+                    </span>
+                    <span className="block mt-0.5 font-bold text-[#1C1917] dark:text-[#F5F5F4]">
+                      {project.sqft}
+                    </span>
+                  </div>
+                  <div className="min-w-0">
+                    <span className="block text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-[#78716C] dark:text-[#9CA3AF]">
+                      Timeline
+                    </span>
+                    <span className="block mt-0.5 font-bold text-[#1C1917] dark:text-[#F5F5F4]">
+                      {project.timeline}
+                    </span>
+                  </div>
+                  <div className="min-w-0">
+                    <span className="block text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-[#78716C] dark:text-[#9CA3AF]">
+                      Warranty
+                    </span>
+                    <span className="block mt-0.5 font-bold text-[#1C1917] dark:text-[#F5F5F4]">
+                      {project.warranty}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Build Highlights */}
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#78716C] dark:text-[#9CA3AF] mb-2">
+                    Build Highlights
+                  </h3>
+                  <ul className="space-y-2">
+                    {project.highlights.map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-start gap-2 text-xs sm:text-sm text-[#292524] dark:text-[#E5E7EB] leading-snug"
+                      >
+                        <span
+                          style={{ color: 'var(--brand-accent-ink)' }}
+                          className="mt-0.5 shrink-0"
+                        >
+                          <CheckIcon className="w-4 h-4" />
+                        </span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
             )}
           />
         </div>

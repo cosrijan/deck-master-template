@@ -163,3 +163,10 @@ export const PlusIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
     <path d="M12 5v14" />
   </svg>
 );
+
+export const ArrowUpRightIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M7 17 17 7" />
+    <path d="M7 7h10v10" />
+  </svg>
+);
