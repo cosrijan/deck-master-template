@@ -108,3 +108,10 @@ html.dark .jelly-radio__skin {
     transform: none;
   }
 }
+
+@supports (corner-shape: squircle) {
+  .jelly-radio__skin {
+    corner-shape: squircle;
+    border-radius: 16px;
+  }
+}

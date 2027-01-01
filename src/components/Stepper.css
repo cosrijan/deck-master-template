@@ -286,3 +286,29 @@
     transition-duration: 0.01ms;
   }
 }
+
+@supports (corner-shape: squircle) {
+  .stepper {
+    corner-shape: squircle;
+  }
+
+  .stepper__track {
+    corner-shape: squircle;
+    border-radius: 16px;
+  }
+
+  .stepper__glider,
+  .stepper__segment {
+    corner-shape: squircle;
+    border-radius: 12px;
+  }
+
+  .stepper__button {
+    corner-shape: squircle;
+    border-radius: 13px;
+  }
+
+  .stepper__badge {
+    corner-shape: round;
+  }
+}

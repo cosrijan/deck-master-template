@@ -250,3 +250,17 @@
     scroll-behavior: auto;
   }
 }
+
+@supports (corner-shape: squircle) {
+  .fp-card,
+  .fp-card img {
+    corner-shape: squircle;
+    border-radius: 18px;
+  }
+
+  .fp-btn,
+  .fp-bar,
+  .fp-bar > i {
+    corner-shape: round;
+  }
+}

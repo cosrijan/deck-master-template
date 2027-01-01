@@ -597,6 +597,12 @@ export function Masonry<T extends MasonryTileItem>({
   const captionMode = CAPTION_MODES.includes(captions) ? captions : 'hover';
   const mode = HOVER_EFFECTS.includes(hoverEffect) ? hoverEffect : 'zoom';
 
+  const prefetchLightbox = () => {
+    if (typeof window !== 'undefined') {
+      void import('./MasonryLightbox');
+    }
+  };
+
   const renderTileCard = (item: T, index: number) => {
     const id = item.id;
     const hasCaption = captionMode !== 'none' && Boolean(item.title || item.metaLine);
@@ -609,7 +615,12 @@ export function Masonry<T extends MasonryTileItem>({
         data-card=""
         aria-label={ariaLabel}
         onClick={(event) => onCardClick(event, item, index)}
-        onPointerEnter={() => onEnter(id)}
+        onPointerEnter={() => {
+          prefetchLightbox();
+          onEnter(id);
+        }}
+        onTouchStart={prefetchLightbox}
+        onFocus={prefetchLightbox}
         onPointerLeave={onLeave}
         onPointerMove={onTilt}
       >

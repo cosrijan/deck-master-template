@@ -226,3 +226,25 @@ html.dark .glide-select__menu {
     transition: none;
   }
 }
+
+@supports (corner-shape: squircle) {
+  .glide-select__trigger {
+    corner-shape: squircle;
+    border-radius: 16px;
+  }
+
+  .glide-select__menu {
+    corner-shape: squircle;
+    border-radius: 18px;
+  }
+
+  .glide-select__glider,
+  .glide-select__option {
+    corner-shape: squircle;
+    border-radius: 13px;
+  }
+
+  .glide-select__tag {
+    corner-shape: round;
+  }
+}

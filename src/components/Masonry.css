@@ -376,3 +376,24 @@ html.dark .masonry-lightbox__sb-hit[data-dragging='1'] .masonry-lightbox__sb-thu
     transition: none;
   }
 }
+
+@supports (corner-shape: squircle) {
+  .masonry__card,
+  .masonry__media,
+  .masonry__ghost-card {
+    corner-shape: squircle;
+    border-radius: 18px;
+  }
+
+  .masonry-lightbox__dialog {
+    corner-shape: squircle;
+    border-radius: 22px;
+  }
+
+  .masonry__arrow,
+  .masonry-lightbox__control,
+  .masonry-lightbox__sb-rail,
+  .masonry-lightbox__sb-thumb {
+    corner-shape: round;
+  }
+}

@@ -65,6 +65,12 @@ export const PortfolioPage: React.FC = () => {
     }));
   }, [activeCategory, city]);
 
+  const prefetchLightbox = () => {
+    if (typeof window !== 'undefined') {
+      void import('../components/MasonryLightbox');
+    }
+  };
+
   const mobileGridContent = (
     <>
       {filteredItems.map((project) => (
@@ -72,6 +78,9 @@ export const PortfolioPage: React.FC = () => {
           <button
             type="button"
             data-portfolio-trigger={project.id}
+            onPointerEnter={prefetchLightbox}
+            onTouchStart={prefetchLightbox}
+            onFocus={prefetchLightbox}
             onClick={() => setActiveProjectId(project.id)}
             className="group w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-accent-ink)] focus-visible:ring-offset-2 rounded-xl"
           >

@@ -339,6 +339,16 @@ export default function MasonryLightbox<T extends LightboxItem>({
     }
   }, [openItem, onSelectId]);
 
+  // Preload all project photos in the current filtered set for zero-flash < / > navigation
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof Image === 'undefined') return;
+    items.forEach((item) => {
+      const preload = new Image();
+      preload.decoding = 'async';
+      preload.src = item.image;
+    });
+  }, [items]);
+
   const closeBox = useCallback(() => {
     if (closing) return;
     closeTokenRef.current += 1;
@@ -510,7 +520,8 @@ export default function MasonryLightbox<T extends LightboxItem>({
               height={openItem.height ?? openItem.masonryHeight}
               alt={openItem.alt ?? openItem.title ?? ''}
               loading="eager"
-              decoding="async"
+              decoding="sync"
+              {...({ fetchpriority: 'high' } as Record<string, string>)}
               draggable={false}
               className="block w-full h-full object-cover select-none"
             />
@@ -523,7 +534,8 @@ export default function MasonryLightbox<T extends LightboxItem>({
                 height={openItem.height ?? openItem.masonryHeight}
                 alt={openItem.alt ?? openItem.title ?? ''}
                 loading="eager"
-                decoding="async"
+                decoding="sync"
+                {...({ fetchpriority: 'high' } as Record<string, string>)}
                 draggable={false}
                 custom={stepDirection}
                 variants={photoSlideVariants}

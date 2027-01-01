@@ -134,3 +134,11 @@
     transition: opacity 160ms ease;
   }
 }
+
+@supports (corner-shape: squircle) {
+  .rubber-segment,
+  .rubber-segment__item,
+  .rubber-segment__thumb {
+    corner-shape: round;
+  }
+}

@@ -176,3 +176,20 @@
     transition: none;
   }
 }
+
+@supports (corner-shape: squircle) {
+  .card-nav[data-open] .card-nav__panel {
+    corner-shape: squircle;
+    border-bottom-left-radius: 22px;
+    border-bottom-right-radius: 22px;
+  }
+
+  .card-nav__btn {
+    corner-shape: squircle;
+    border-radius: 16px;
+  }
+
+  .card-nav__menu {
+    corner-shape: round;
+  }
+}

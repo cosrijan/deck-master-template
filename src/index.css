@@ -211,3 +211,64 @@ html.dark .custom-scrollbar-hit[data-dragging='1'] .custom-scrollbar-thumb {
     transition: none;
   }
 }
+
+/* Apple-Style Continuous Squircles (Pure CSS Progressive Enhancement) */
+@supports (corner-shape: squircle) {
+  :root {
+    --radius-md: 8px;
+    --radius-lg: 11px;
+    --radius-xl: 16px;
+    --radius-2xl: 22px;
+    --radius-3xl: 30px;
+  }
+
+  [class*='rounded-md']:not([class*='rounded-full']) {
+    corner-shape: squircle;
+    border-radius: var(--radius-md);
+  }
+
+  [class*='rounded-lg']:not([class*='rounded-full']) {
+    corner-shape: squircle;
+    border-radius: var(--radius-lg);
+  }
+
+  [class*='rounded-xl']:not([class*='rounded-full']) {
+    corner-shape: squircle;
+    border-radius: var(--radius-xl);
+  }
+
+  [class*='rounded-2xl']:not([class*='rounded-full']) {
+    corner-shape: squircle;
+    border-radius: var(--radius-2xl);
+  }
+
+  [class*='rounded-3xl']:not([class*='rounded-full']) {
+    corner-shape: squircle;
+    border-radius: var(--radius-3xl);
+  }
+
+  .spotlight-card > [class*='rounded-['] {
+    corner-shape: inherit;
+    border-radius: calc(var(--radius-2xl) - 1px);
+  }
+
+  /* Keep circles and full-capsule pills strictly circular/round */
+  [class*='rounded-full'],
+  .fp-btn,
+  .fp-bar,
+  .fp-bar > i,
+  .masonry__arrow,
+  .masonry-lightbox__control,
+  .card-nav__menu,
+  .stepper__badge,
+  .glide-select__tag,
+  .rubber-segment,
+  .rubber-segment__item,
+  .rubber-segment__thumb,
+  .custom-scrollbar-rail,
+  .custom-scrollbar-thumb,
+  .masonry-lightbox__sb-rail,
+  .masonry-lightbox__sb-thumb {
+    corner-shape: round;
+  }
+}
